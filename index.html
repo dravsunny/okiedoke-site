@@ -63,7 +63,8 @@ section{padding:96px 0}
 .offer.dark p{color:#c9d1cc}
 
 /* offers */
-.offers{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.offers{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media (max-width:1100px){.offers{grid-template-columns:1fr 1fr}.offers .offer:nth-child(3){grid-column:1/-1}}
 .offer{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:34px}
 .offer.dark{background:var(--ink-2);color:var(--cream);border-color:var(--ink-2)}
 .offer h3{font-size:32px;margin:10px 0 12px}
@@ -164,8 +165,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <section class="intro" id="work">
     <div class="wrap">
       <p class="eyebrow">What we build</p>
-      <h2>Two ways to work with us.</h2>
-      <p>Whether you're testing a product idea or need your business to look as good online as it is in person, you'll work directly with the people doing the work.</p>
+      <h2>Three ways to work with us.</h2>
+      <p>Whether you're testing a product idea, need your business to look as good online as it is in person, or want to stop losing enquiries, you'll work directly with the people doing the work.</p>
       <div class="offers">
         <article class="offer dark">
           <span class="eyebrow">For founders &amp; operators</span>
@@ -180,6 +181,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
           <p>A polished, fast site with your services, service area and a simple way for customers to call or ask for a quote.</p>
           <div class="price">USD 500 <small>fixed fee · AUD 750</small></div>
           <ul><li>Up to five pages, built mobile-first</li><li>Domain, HTTPS, Google Search Console and basic SEO set up</li><li>Live in 5–7 business days, with hosting and care from USD 99 (AUD 149) a month</li></ul>
+        </article>
+        <article class="offer">
+          <span class="eyebrow">For local businesses</span>
+          <h3>Lead Catcher: never miss an enquiry</h3>
+          <p>Every enquiry gets booked or answered, even while you're on a job, and happy customers are asked for a review.</p>
+          <div class="price">USD 750 <small>setup · AUD 1,100</small></div>
+          <ul><li>Online booking or a quote-request form</li><li>An instant reply to every enquiry, and a follow-up if it goes unanswered</li><li>Google review requests after each job, plus a weekly summary of your leads</li><li>Live in 7 business days, with care from USD 99 (AUD 149) a month</li></ul>
         </article>
       </div>
     </div>
