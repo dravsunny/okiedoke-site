@@ -33,6 +33,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.02em;line-h
 .btn[aria-disabled=true]{background:var(--line);color:var(--muted);pointer-events:none}
 .note{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:40px 0;color:var(--muted)}
 footer{padding:30px 0 50px;color:var(--muted);font-size:15px}
+.svcnav{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 0}.svcnav a{border:1px solid var(--line);border-radius:999px;padding:8px 16px;text-decoration:none;background:var(--paper)}.svcnav a:hover{border-color:var(--coral)}
 @media (max-width:860px){.pk,.steps{grid-template-columns:1fr}}
 </style>
 </head>
@@ -49,6 +50,8 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:15px}
 <div class="step"><b>3. Get your files.</b> Delivered by email within the package time, with a revision included.</div>
 </div>
 </section>
+
+<nav class="svcnav" aria-label="Services"><a href="excel/">Spreadsheets</a><a href="presentations/">Presentations</a><a href="data-cleanup/">Data cleanup</a><a href="product-descriptions/">Product descriptions</a></nav>
 
 <div id="catalog"></div>
 
@@ -80,12 +83,13 @@ const CATALOG = [
  {id:"copy", name:"Product descriptions", blurb:"Listings for Shopify, Amazon or Etsy, in your brand voice.", pk:[
   ["5 products",25,"2 days",["5 descriptions, up to 150 words each","Your brand voice","1 revision"]],
   ["10 products",50,"3 days",["10 descriptions, up to 150 words","SEO title and 5 bullets each","2 revisions"]],
-  ["10 full listings",90,"4 days",["10 descriptions, up to 300 words","Titles, bullets, tags","Import-ready file, 2 revisions"]]]}
+  ["10 full listings",90,"4 days",["10 descriptions, up to 300 words","Titles, bullets, tags","Shopify import file or copy-ready sheet, 2 revisions"]]]}
 ];
+const PAGE={excel:["excel","Excel and Google Sheets help"],slides:["presentations","presentation design"],data:["data-cleanup","data cleanup"],copy:["product-descriptions","product descriptions"]};
 const tiers=["basic","standard","premium"], root=document.getElementById("catalog");
 for (const s of CATALOG){
   const sec=document.createElement("section"); sec.className="svc"; sec.id=s.id;
-  sec.innerHTML=`<h2>${s.name}</h2><p>${s.blurb}</p><div class="pk"></div>`;
+  sec.innerHTML=`<h2>${s.name}</h2><p>${s.blurb} <a href="${PAGE[s.id][0]}/">More about ${PAGE[s.id][1]}</a></p><div class="pk"></div>`;
   s.pk.forEach(([name,price,days,items],i)=>{
     const link=LINKS[`${s.id}-${tiers[i]}`];
     const c=document.createElement("div"); c.className="card";
