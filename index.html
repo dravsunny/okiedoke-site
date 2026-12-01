@@ -72,6 +72,12 @@ section{padding:96px 0}
 .offer .price small{font:500 16px var(--body);opacity:.7}
 .offer ul{padding-left:18px;margin:16px 0 0}.offer li{margin:6px 0}
 .offer.dark .eyebrow{color:#e7866d}
+.express{display:flex;align-items:center;justify-content:space-between;gap:28px;margin-top:20px;padding:28px 34px;border:1px solid var(--line);border-radius:18px;background:var(--paper);text-decoration:none}
+.express .eyebrow{display:block;margin-bottom:10px}
+.express h3{font-size:26px;margin:0 0 6px}
+.express p{color:var(--muted);margin:0;max-width:640px}
+.express .go{flex:none;background:var(--ink);color:var(--cream);padding:12px 20px;border-radius:999px;font-weight:600;font-size:15px;transition:transform .15s}
+.express:hover .go{transform:translateX(3px)}
 
 /* process */
 .steps{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);margin-top:40px}
@@ -116,6 +122,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media (max-width:900px){
   .nav nav{display:none}
   .stats,.offers,.plans,.values,.who .grid{grid-template-columns:1fr}
+  .express{flex-direction:column;align-items:flex-start;gap:18px;padding:28px}
   .stats div,.values div{border-left:0;border-top:1px solid var(--line);padding-left:0}
   .values div{border-top-color:#23332e}
   .stats div:first-child,.values div:first-child{border-top:0}
@@ -134,7 +141,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div class="wrap">
     <a class="brand" href="#top"><img src="logo.svg" alt="">Okiedoke</a>
     <nav>
-      <a href="#work">What we build</a><a href="#process">Process</a><a href="#care">Care plans</a><a href="#about">About</a>
+      <a href="#work">What we build</a><a href="#process">Process</a><a href="#care">Care plans</a><a href="#about">About</a><a href="express/">Express</a>
     </nav>
     <a class="btn" href="#contact">Start a project</a>
   </div>
@@ -190,6 +197,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
           <ul><li>Online booking or a quote-request form</li><li>An instant reply to each form enquiry, and one follow-up if it isn't answered within two days</li><li>A Google review invitation when you mark a job complete, plus a weekly summary of your enquiries</li><li>First working version in 7 business days, with care from USD 99 (AUD 149) a month</li></ul>
         </article>
       </div>
+      <a class="express" href="express/">
+        <div>
+          <span class="eyebrow">Okiedoke Express</span>
+          <h3>Need something smaller?</h3>
+          <p>Spreadsheets, presentations, data cleanup and product descriptions at fixed prices from USD 25. Pay online, send your files, and get the finished work by email.</p>
+        </div>
+        <span class="go">Browse Express →</span>
+      </a>
     </div>
   </section>
 
@@ -247,6 +262,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </section>
 </main>
 
-<footer><div class="wrap"><span>© 2026 Okiedoke</span><span><a href="terms.html" style="color:inherit">Terms</a> · <a href="privacy.html" style="color:inherit">Privacy</a> · hello@okiedoke.design</span></div></footer>
+<footer><div class="wrap"><span>© 2026 Okiedoke</span><span><a href="express/" style="color:inherit">Express</a> · <a href="terms.html" style="color:inherit">Terms</a> · <a href="privacy.html" style="color:inherit">Privacy</a> · hello@okiedoke.design</span></div></footer>
 </body>
 </html>
