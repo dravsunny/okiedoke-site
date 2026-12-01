@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Okiedoke Express — spreadsheets, slides, data and product copy</title>
+<meta name="description" content="Fixed-price spreadsheet, presentation, data cleanup and product description services. Pay online, send your files, get finished work by email in 2 to 5 days.">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#03110e;--cream:#f8f2e8;--paper:#fffaf2;--coral:#c8553d;--teal:#247964;--muted:#58655f;--line:#e2d8c8;
+--display:"Fraunces",Georgia,serif;--body:"Figtree",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#eef2ef;--cream:#0d1412;--paper:#152019;--muted:#9aa8a2;--line:#24332d;--coral:#e07a5f;--teal:#5fb89f}}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.6 var(--body)}
+a{color:inherit}.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+header a{display:inline-flex;gap:8px;align-items:center;text-decoration:none;font-weight:600}header img{width:28px}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+.hero{padding:40px 0 30px}.hero h1{font-size:clamp(36px,6vw,60px);max-width:16ch}
+.hero p{color:var(--muted);max-width:60ch;font-size:19px;margin:18px 0 0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:30px 0 10px}
+.step{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}.step b{color:var(--coral)}
+.svc{margin:48px 0}.svc h2{font-size:30px}.svc>p{color:var(--muted);margin:8px 0 18px}
+.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column}
+.card h3{font-size:20px}.price{font-family:var(--display);font-size:32px;margin:8px 0}.price small{font:500 14px var(--body);color:var(--muted)}
+.card ul{padding-left:18px;margin:6px 0 16px;color:var(--muted);flex:1}
+.btn{display:block;text-align:center;background:var(--coral);color:#fff;text-decoration:none;font-weight:600;padding:12px;border-radius:10px}
+.btn[aria-disabled=true]{background:var(--line);color:var(--muted);pointer-events:none}
+.note{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:40px 0;color:var(--muted)}
+footer{padding:30px 0 50px;color:var(--muted);font-size:15px}
+@media (max-width:860px){.pk,.steps{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a href="/"><img src="../logo.svg" alt="">Okiedoke</a><a href="mailto:hello@okiedoke.design">hello@okiedoke.design</a></header>
+
+<section class="hero">
+<h1>Okiedoke Express: finished files, fixed prices.</h1>
+<p>Spreadsheets that work, presentations that look designed, clean data and product copy that sells. Pay online, send your files, and get the finished work by email in 2 to 5 days.</p>
+<div class="steps">
+<div class="step"><b>1. Pick a package.</b> Pay securely by card through Stripe.</div>
+<div class="step"><b>2. Send your files.</b> Email them with your receipt number, as the next page explains.</div>
+<div class="step"><b>3. Get your files.</b> Delivered by email within the package time, with a revision included.</div>
+</div>
+</section>
+
+<div id="catalog"></div>
+
+<p class="note">We use AI tools to work quickly, and every file is checked before delivery. If something essential is missing from your request, we'll email you a question before starting. If we can't deliver what you ordered, you get a full refund. We don't accept school or college assignments, or files containing sensitive personal data such as health records, ID numbers or bank details. See our <a href="/terms.html#express">terms</a>.</p>
+
+<footer>Okiedoke Studios · New Jersey, USA · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></footer>
+</div>
+<script>
+// Stripe Payment Link for each package. Empty = not on sale yet (button shows "Opening soon").
+const LINKS = {
+  "excel-basic":"", "excel-standard":"", "excel-premium":"",
+  "slides-basic":"", "slides-standard":"", "slides-premium":"",
+  "data-basic":"", "data-standard":"", "data-premium":"",
+  "copy-basic":"", "copy-standard":"", "copy-premium":""
+};
+const CATALOG = [
+ {id:"excel", name:"Excel and Google Sheets", blurb:"Formulas, dashboards and automations that do the work for you.", pk:[
+  ["Quick fix",35,"2 days",["Fix or build formulas in one sheet","Lookups, totals, conditional formatting","1 revision"]],
+  ["Dashboard",85,"3 days",["A dashboard or tracker, up to 3 sheets","Charts and dropdowns","2 revisions"]],
+  ["Full workbook",180,"5 days",["Up to 6 sheets","Apps Script or VBA automation","How-to guide, 3 revisions"]]]},
+ {id:"slides", name:"Presentations", blurb:"PowerPoint or Google Slides decks built from your notes, document or old slides.", pk:[
+  ["Starter deck",40,"2 days",["Up to 8 slides","Clean, consistent design","1 revision"]],
+  ["Business deck",90,"3 days",["Up to 15 slides","Charts, icons and a matching template","2 revisions"]],
+  ["Full presentation",175,"4 days",["Up to 25 slides","Charts, speaker notes, reusable template","3 revisions"]]]},
+ {id:"data", name:"Data cleanup and conversion", blurb:"PDF tables to Excel, duplicates removed, everything consistent.", pk:[
+  ["Basic",25,"2 days",["Up to 500 rows or 5 PDF pages","Converted to Excel or CSV","1 revision"]],
+  ["Standard",60,"3 days",["Up to 3,000 rows or 25 PDF pages","Duplicates removed, consistent formatting","2 revisions"]],
+  ["Premium",120,"4 days",["Up to 10,000 rows or 60 PDF pages","Files merged, summary sheet","3 revisions"]]]},
+ {id:"copy", name:"Product descriptions", blurb:"Listings for Shopify, Amazon or Etsy, in your brand voice.", pk:[
+  ["5 products",25,"2 days",["5 descriptions, up to 150 words each","Your brand voice","1 revision"]],
+  ["10 products",50,"3 days",["10 descriptions, up to 150 words","SEO title and 5 bullets each","2 revisions"]],
+  ["10 full listings",90,"4 days",["10 descriptions, up to 300 words","Titles, bullets, tags","Import-ready file, 2 revisions"]]]}
+];
+const tiers=["basic","standard","premium"], root=document.getElementById("catalog");
+for (const s of CATALOG){
+  const sec=document.createElement("section"); sec.className="svc"; sec.id=s.id;
+  sec.innerHTML=`<h2>${s.name}</h2><p>${s.blurb}</p><div class="pk"></div>`;
+  s.pk.forEach(([name,price,days,items],i)=>{
+    const link=LINKS[`${s.id}-${tiers[i]}`];
+    const c=document.createElement("div"); c.className="card";
+    c.innerHTML=`<h3>${name}</h3><div class="price">$${price} <small>· delivered in ${days}</small></div><ul>${items.map(x=>`<li>${x}</li>`).join("")}</ul>`+
+      (link?`<a class="btn" href="${link}">Order ${name}</a>`:`<a class="btn" aria-disabled="true">Opening soon</a>`);
+    sec.querySelector(".pk").appendChild(c);
+  });
+  root.appendChild(sec);
+}
+</script>
+</body>
+</html>
