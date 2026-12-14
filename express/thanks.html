@@ -3,53 +3,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Order received — Okiedoke Express</title>
+<title>Send your files | Okiedoke Express</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/studio.css">
 <style>
-:root{--ink:#03110e;--cream:#f8f2e8;--paper:#fffaf2;--coral:#b5462f;--muted:#58655f;--line:#e2d8c8;--on-coral:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#eef2ef;--cream:#0d1412;--paper:#152019;--muted:#9aa8a2;--line:#24332d;--coral:#e07a5f;--on-coral:#03110e}}
-body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.6 system-ui,"Segoe UI",sans-serif}
-main{max-width:680px;margin:0 auto;padding:48px 20px 80px}h1{font-size:clamp(30px,5vw,42px);line-height:1.1;margin:0 0 16px}
-.box{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:20px 0}ol{padding-left:20px}a{color:var(--coral)}
-.btn{display:inline-block;background:var(--coral);color:var(--on-coral);text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px;border:0;font-size:17px;cursor:pointer}
-.ghost{background:transparent;color:var(--coral);border:1px solid var(--coral);padding:6px 12px;font-size:15px;margin-left:8px}
-code{font:14px/1.5 ui-monospace,Consolas,monospace;word-break:break-all;background:var(--cream);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
-.muted{color:var(--muted);font-size:15px}[hidden]{display:none}
+main{max-width:740px;margin:0 auto;padding:44px 22px 80px}
+h1{font-size:clamp(38px,6vw,58px);margin-bottom:20px}
+.box{background:var(--white);border:1px solid var(--rule);border-radius:10px;padding:clamp(18px,4vw,32px);margin:24px 0}
+ol{padding-left:22px}li+li,p+p,ol+p,p+ol{margin-top:16px}
+.ghost{border:1px solid var(--red);border-radius:6px;background:none;color:var(--red);font-weight:600;min-height:44px;padding:8px 16px;margin-top:10px;display:block}
+code{font:15px/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;background:var(--tint);padding:4px 6px;display:block;margin-top:10px}
+.muted{color:var(--soft);font-size:16px}.mark{margin:0 0 42px}
 </style>
 </head>
 <body><main>
-<h1>Thanks, your payment went through.</h1>
-<p>One more step so we can start: send us your files.</p>
+<a class="mark" href="/"><img src="/logo.svg" width="40" height="40" alt="">Okiedoke</a>
+<p class="label">Express · File handoff</p>
+<h1>Send your files after checkout</h1>
+<p>Use your Stripe receipt to confirm payment. This page helps match your files to your order. If you’re unsure whether you paid, <a href="mailto:hello@okiedoke.design?subject=Express%20payment%20question">check with us</a> before paying again.</p>
 
 <div class="box" id="with-code" hidden>
-<p><a class="btn" id="mail">Email us your files</a></p>
+<p><a class="btn button" id="mail">Email us your files</a></p>
 <ol>
 <li>The button opens an email to hello@okiedoke.design with your order code already in the subject. Send it from the address you paid with.</li>
-<li>Attach your files (up to 20 MB in total) and answer the questions in the email: what the result should do, which platform you use, and any colors, fonts or keywords.</li>
+<li>Attach your files (up to 20 MB in total) and tell us what you need, the platform you use and any colors, fonts or keywords to include.</li>
 </ol>
-<p class="muted">If the button doesn't open your email, write to <b>hello@okiedoke.design</b> with this subject: <code id="subject"></code><button class="btn ghost" id="copy" type="button">Copy</button></p>
+<p class="muted">If the button doesn't open your email, write to <b>hello@okiedoke.design</b> and use this subject. <code id="subject"></code><button class="btn ghost" id="copy" type="button">Copy</button></p>
 </div>
 
 <div class="box" id="no-code">
 <ol>
 <li>Email <a href="mailto:hello@okiedoke.design?subject=Express%20order">hello@okiedoke.design</a> from the address you paid with, with <b>Express order</b> in the subject.</li>
-<li>Attach your files (up to 20 MB in total) and describe what you need: what the result should do, which platform you use, and any colors, fonts or keywords.</li>
+<li>Attach your files (up to 20 MB in total) and tell us what you need, the platform you use and any colors, fonts or keywords to include.</li>
 </ol>
-<p class="muted">This page normally shows your order code. If it's missing, send the email from the address you paid with and say roughly when you paid. We'll find your order by hand and reply with next steps, so it can take a little longer.</p>
+<p class="muted">No usable order code was found. If you have a receipt, tell us roughly when you paid. We'll find your order by hand and reply with next steps, so it can take a little longer.</p>
 </div>
 
-<p>The delivery time starts once we have your files and instructions. If anything essential is missing, we'll reply with a question first. Your finished files arrive by email.</p>
-<p><a href="./">Back to Okiedoke Express</a></p>
+<p><strong>Before you send</strong> · Remove sensitive data, including health records, ID numbers, financial accounts and passwords. Don’t send schoolwork.</p>
+<p>The delivery time starts once we have your files and instructions. If anything essential is missing, we'll reply with a question first. Your finished files arrive by email. Reply to that message for a revision included in your package.</p>
+<p><a href="./">See packages for another project</a></p>
 </main>
 <script>
 // Stripe sends buyers here with ?order={CHECKOUT_SESSION_ID}. The order code goes in the email subject so the store can find this exact payment.
 (function () {
   var order = new URLSearchParams(location.search).get('order') || '';
   if (!/^cs_(live|test)_[A-Za-z0-9]{10,200}$/.test(order)) return;
+  if (order.startsWith('cs_test_')) {
+    document.getElementById('no-code').textContent = 'This is a test checkout code. It does not confirm a live payment. Please do not send real files.';
+    return;
+  }
   var subject = 'Express order ' + order;
   var body = 'What should the finished result do?\n\n\nWhich platform (for example Excel or Google Sheets, PowerPoint or Google Slides, Shopify, Amazon or Etsy)?\n\n\nColors, fonts or keywords, if any:\n\n\n(Attach your files, up to 20 MB in total.)\n';
   document.getElementById('mail').href = 'mailto:hello@okiedoke.design?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);

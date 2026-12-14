@@ -1,0 +1,32 @@
+.banner h1{font-size:clamp(46px,4.95vw,76px)}
+.banner .hero-art img{object-position:55% 58%}
+.dark p+p,.offer p+p,#pilot p+p{margin-top:16px}
+.demo-note{color:var(--soft);font-size:16px;max-width:46ch}
+#demo{align-items:center}
+#demo .window{background:var(--white);color:var(--ink);--soft:#435e54;--rule:#cdcec1;border-radius:12px;box-shadow:0 12px 0 #051e18}
+#demo .window .label,#demo .window .textlink{color:var(--green)}
+#demo .window .label:before{border-color:var(--red)}
+#demo .window :focus-visible,#demo .window h3:focus-visible{outline-color:#16866a}
+#demo .window .button{background:var(--ink);color:var(--white)}
+#demo .window .button:hover{background:var(--green)}
+.bar,.base{padding:12px clamp(20px,3vw,44px);display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:16px;color:var(--soft)}
+.bar{border-bottom:1px solid var(--rule);font-weight:600}
+.base{border-top:1px solid var(--rule);min-height:69px}
+.screen,.offer{padding:clamp(24px,3vw,48px)}
+.screen .aside{color:var(--soft);font-size:16px}
+.screen .actions{gap:10px 24px}
+#copy{margin-top:14px}
+#tour{padding-left:22px}
+#pilot{align-items:center}
+.offer{background:var(--tint);border-radius:10px}
+.offer h3{font-size:clamp(30px,3vw,46px)}
+.offer ul{padding-left:22px;margin:22px 0}
+.offer li+li,#tour li+li{margin-top:10px}
+.offer .small{margin-top:16px;overflow-wrap:anywhere}
+@media(max-width:790px){
+ .mast .menu a[href="#faq"]{display:none}
+ .banner h1{font-size:clamp(39px,10vw,65px)}
+ .screen .actions{flex-direction:column;align-items:flex-start}
+ .screen,.offer{padding:22px}
+}
+@media(max-width:420px){.mast .menu a[href="#demo"]{display:none}}

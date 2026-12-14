@@ -1,0 +1,38 @@
+.mast{position:relative;z-index:4}
+#menu-toggle{padding:8px 4px;background:none;border:0;min-height:44px;font-weight:600}
+.express-strip .rowlink{border:0;padding-block:36px;grid-template-columns:1fr 1fr auto}
+.express-strip .label{margin-bottom:8px}
+.express-strip h2{font-size:clamp(30px,3vw,48px)}
+.worklist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,64px)}
+.worklist article{padding-top:24px;border-top:1px solid #b6bcad;display:flex;align-items:flex-start;flex-direction:column;gap:16px}
+.worklist p,.about p,.steps p{color:var(--soft)}
+.worklist p strong{color:var(--ink);font-weight:600}
+.worklist .textlink{margin-top:auto}
+#options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:20px}
+#options label:first-child{grid-column:1/-1}
+.estimate dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--rule);padding:10px 0}
+.estimate dd{white-space:nowrap;font-weight:600}
+.estimate .total{color:var(--green);font-size:clamp(18px,1.6vw,24px);font-weight:600}
+.estimate dl{margin-bottom:16px}
+.steps{list-style:none;counter-reset:stage}
+.steps li{position:relative;border-top:1px solid var(--rule);padding:24px 0 24px 56px;counter-increment:stage}
+.steps li:before{content:counter(stage,decimal-leading-zero);position:absolute;left:0;top:22px;color:var(--red);font:500 24px var(--headline)}
+.steps p{margin-top:8px}
+.about p+p{margin-top:16px}
+.dark .rowlink:hover h3{color:#ffc89d}
+@media(max-width:850px){
+ .mast{flex-wrap:wrap;padding-block:12px;gap:10px}
+ #menu-toggle{margin-left:auto}
+ .menu{order:4;width:100%;gap:10px 26px}
+ .menu a{padding-block:6px}
+ .mast.is-mobile .menu{background:var(--paper);position:absolute;left:0;right:0;top:100%;display:grid;gap:0;padding:8px var(--edge) 20px;border-bottom:1px solid var(--rule)}
+ .mast.is-mobile .menu a{padding:11px 0;border-top:1px solid var(--rule)}
+}
+@media(max-width:790px){
+ .worklist{grid-template-columns:minmax(0,1fr);gap:28px}
+ .worklist article{gap:12px;padding-top:20px}
+ .express-strip .rowlink{grid-template-columns:1fr auto;padding-block:28px}
+ .steps li{padding-left:44px}
+}
+@media(max-width:530px){#options{grid-template-columns:1fr}.estimate dd{font-size:16px}.estimate .total dd{font-size:18px}}
+@media(max-width:380px){.mast .mark{font-size:21px}.mast .button{padding-inline:10px;font-size:14px}.mast .mark img{width:28px;height:28px}.mast{gap:6px}}

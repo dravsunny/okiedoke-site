@@ -29,18 +29,18 @@ const PAGES = {
     short: "Spreadsheets",
     title: "Excel and Google Sheets help at a fixed price",
     description: "Broken formulas fixed, trackers and dashboards built, and Apps Script or VBA automation, at fixed prices from $35. Pay online, send your file and get it back by email.",
-    h1: "Excel and Google Sheets help, at a fixed price.",
+
     intro: "Broken formulas, a tracker you keep meaning to build, or a dashboard your team will actually open. Send your file and tell us what it should do. You get a working workbook back by email.",
     asks: ["Fix wrong totals, #REF! or #N/A errors", "Lookups and summaries with XLOOKUP, SUMIFS and COUNTIFS", "Budget, sales, inventory or project trackers", "Dashboards with charts and dropdowns", "Apps Script or VBA to automate a repetitive task (Full workbook)"],
     gets: ["Formulas instead of typed-in numbers, so the workbook keeps working when your data changes", "Your original data kept unchanged on its own sheet", "Bold, frozen headers and proper money, date and percentage formats", "Full workbook: the automation as a separate script file with install notes, and a one-page how-to guide. We never hide macros inside the workbook."],
-    send: ["Your file (.xlsx or .csv; for a Google Sheet, download it as .xlsx)", "What it should do, in a few sentences", "An example of the result you expect, if you have one"],
+    send: ["Your file (.xlsx or .csv). Download Google Sheets as .xlsx.", "What it should do, in a few sentences", "An example of the result you expect, if you have one"],
   },
   slides: {
     slug: "presentations",
     short: "Presentations",
     title: "PowerPoint and Google Slides presentation design at a fixed price",
     description: "Clean, consistent PowerPoint decks built from your notes, document or old slides, at fixed prices from $40. Opens in Google Slides too. Pay online, send your content, get the deck by email.",
-    h1: "Presentation design, at a fixed price.",
+
     intro: "Send your notes, a document or an old deck. You get back a clean, consistent PowerPoint file that also opens in Google Slides.",
     asks: ["Pitch and sales decks", "Reports and investor updates", "Training and workshop slides", "Tidying up an existing deck that has grown messy"],
     gets: ["A 16:9 PowerPoint file, one clear point per slide", "Your colors, fonts and logo if you send them, or a clean neutral style if not", "Business deck and Full presentation: charts built from your numbers that stay editable, and a matching template for new slides", "Full presentation: speaker notes for every slide"],
@@ -51,18 +51,18 @@ const PAGES = {
     short: "Data cleanup",
     title: "Data cleanup and PDF to Excel conversion at a fixed price",
     description: "PDF tables converted to Excel or CSV from $25, with a log of every change. Larger packages also remove duplicates, make formatting consistent and merge files. Pay online, send your files, get them back by email.",
-    h1: "Data cleanup and PDF to Excel, at a fixed price.",
+
     intro: "PDF tables turned into Excel, and on larger packages, duplicate rows removed and names and dates made consistent. You get a clean file and a list of every change we made.",
     asks: ["PDF tables to Excel or CSV", "Removing duplicate rows (Standard and Premium)", "One date format, consistent capitalization, trimmed spaces (Standard and Premium)", "Splitting or merging columns", "Merging several files into one (Premium)"],
     gets: ["A clean .xlsx file, or .csv if you prefer", "A list of each change and how many rows it affected: a Changes sheet, or Changes.txt with CSV", "A Check column flagging rows worth a second look. We never invent or fill in missing data.", "Premium: a summary sheet with row counts before and after"],
-    send: ["Your files (.xlsx, .csv or .pdf). PDFs need selectable text; scanned images can't be converted.", "What clean means for you, such as the date format and which column identifies a duplicate", "Excel or CSV for the result"],
+    send: ["Your files (.xlsx, .csv or .pdf). Only PDFs with selectable text can be converted.", "What clean means for you, such as the date format and which column identifies a duplicate", "Excel or CSV for the result"],
   },
   copy: {
     slug: "product-descriptions",
     short: "Product descriptions",
     title: "Product descriptions for Shopify, Amazon and Etsy at a fixed price",
     description: "Distinct, accurate product descriptions in your brand voice, from $25 for 5 products. Larger packages add SEO titles, bullets, tags and a Shopify import file. Pay online, send your product details, get them by email.",
-    h1: "Product descriptions for Shopify, Amazon and Etsy, at a fixed price.",
+
     intro: "Send your product details and a few words about your brand. You get distinct, accurate descriptions back, ready to paste into your store.",
     asks: ["New listings that need descriptions", "Thin or copied descriptions you want rewritten", "SEO titles and bullet points", "Full listings with tags: a Shopify import file, or a sheet to copy into Amazon or Etsy"],
     gets: ["Descriptions written only from the details you give us. We never invent materials, sizes or claims.", "Each description written for its product, not a template with the name swapped", "10 products: an SEO title and 5 bullets each", "10 full listings: titles, bullets and tags, in a Shopify import file or a spreadsheet for Amazon or Etsy"],
@@ -79,51 +79,146 @@ const FAQ = [
   ["What can't you help with?", "School or college assignments, and files containing sensitive personal data such as health records, government ID numbers, bank or card numbers or passwords."],
 ];
 
-const CSS = `:root{--ink:#03110e;--cream:#f8f2e8;--paper:#fffaf2;--coral:#b5462f;--on-coral:#fff;--teal:#247964;--muted:#58655f;--line:#e2d8c8;
---display:"Fraunces",Georgia,serif;--body:"Figtree",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#eef2ef;--cream:#0d1412;--paper:#152019;--muted:#9aa8a2;--line:#24332d;--coral:#e07a5f;--on-coral:#03110e;--teal:#5fb89f}}
-*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.6 var(--body)}
-a{color:inherit}.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;flex-wrap:wrap}
-header a{display:inline-flex;gap:8px;align-items:center;text-decoration:none;font-weight:600}header img{width:28px}
-.crumb{font-size:15px;color:var(--muted)}.crumb a{color:inherit}
-h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
-.hero{padding:34px 0 20px}.hero h1{font-size:clamp(34px,5.6vw,56px);max-width:20ch}
-.hero p{color:var(--muted);max-width:62ch;font-size:19px;margin:18px 0 0}
-h2{font-size:clamp(26px,3.4vw,34px);margin:0 0 14px}
-section{margin:52px 0}
-.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column}
-.card h3{font-size:20px}.price{font-family:var(--display);font-size:32px;margin:8px 0}.price small{font:500 14px var(--body);color:var(--muted)}
-.card ul{padding-left:18px;margin:6px 0 16px;color:var(--muted);flex:1}
-.btn{display:block;text-align:center;background:var(--coral);color:var(--on-coral);text-decoration:none;font-weight:600;padding:12px;border-radius:10px}
-.clock{color:var(--muted);font-size:15px;margin:14px 0 0}
-.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.box{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px}
-.box h2{font-size:22px;margin-bottom:10px}.box ul{margin:0;padding-left:18px}.box li{margin:6px 0}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.step{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}.step b{color:var(--coral)}
-details{border-top:1px solid var(--line);padding:14px 0}details:last-child{border-bottom:1px solid var(--line)}
-summary{cursor:pointer;font-weight:600}details p{color:var(--muted);margin:8px 0 0;max-width:70ch}
-.more{display:flex;gap:12px;flex-wrap:wrap;list-style:none;padding:0;margin:0}
-.more a{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:8px 16px;text-decoration:none;background:var(--paper)}
-.more a:hover{border-color:var(--coral)}
-:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:6px}
-footer{padding:30px 0 50px;color:var(--muted);font-size:15px}
-@media (max-width:860px){.pk,.steps,.cols{grid-template-columns:1fr}}`;
-
 const BASE = "https://okiedoke.design";
+const samples = {
+  excel: {
+    title: "Fix a spreadsheet or build a tracker",
+    brief: "I need a weekly total that changes when I edit the number of units.",
+    name: "Saturday market",
+    tier: 0,
+    preview: `<table><caption>Weekly sales · USD</caption>
+    <thead><tr><th>Item</th><th>Units</th><th>Price</th><th>Sales</th></tr></thead>
+    <tbody><tr><th>Mugs</th><td>12</td><td>$18</td><td>$216</td></tr>
+    <tr><th>Bowls</th><td>8</td><td>$24</td><td>$192</td></tr>
+    <tr><th>Vases</th><td>4</td><td>$32</td><td>$128</td></tr></tbody>
+    <tfoot><tr><th colspan="3">Weekly total</th><td>$536</td></tr></tfoot></table>
+    <p class="formula">=SUMPRODUCT(B2:B4,C2:C4)</p>`,
+  },
+  slides: {
+    title: "Turn your notes into a presentation",
+    brief: "Show how our two market days compare. Saturday sold 24 pieces and Sunday sold 18.",
+    name: "Market weekend",
+    tier: 1,
+    preview: `<div class="slide-art"><p>Studio report &nbsp; / &nbsp; 01</p>
+    <h2>Saturday sold a third more pieces than Sunday</h2>
+    <div class="bar"><span>Sat</span><i></i><b>24</b></div>
+    <div class="bar"><span>Sun</span><i></i><b>18</b></div></div>`,
+  },
+  data: {
+    title: "Get tidy data from PDFs or spreadsheets",
+    brief: "Convert our stock list. Keep the zeros in the item codes and remove exact duplicates.",
+    name: "Studio inventory",
+    tier: 1,
+    preview: `<table><caption>3 input rows · 2 unique items</caption>
+    <thead><tr><th>Item code</th><th>Product</th><th>Stock</th></tr></thead>
+    <tbody><tr><td>0012</td><td>Mug</td><td>12</td></tr><tr><td>0024</td><td>Bowl</td><td>8</td></tr></tbody>
+    </table><p class="log">Changes · Removed one repeated row for 0012. Kept both codes as text.</p>`,
+  },
+  copy: {
+    title: "Product descriptions for your online shop",
+    brief: "Write a warm, short listing based on these facts. A 12 oz ceramic mug, matte blue, hand wash only.",
+    name: "Blue ceramic mug",
+    tier: 0,
+    preview: `<div class="listing"><svg viewBox="0 0 150 128" width="140" height="119" aria-hidden="true">
+    <ellipse cx="77" cy="112" rx="70" ry="8" fill="#c8b37a"/>
+    <path d="M96 34q47-23 45 12T99 80" fill="none" stroke="#235274" stroke-width="13"/>
+    <path d="M12 24q2 73 15 82 32 13 64 0 13-8 15-82" fill="#41799b"/>
+    <path d="M16 24q0 59 14 78 14 8 30 6Q35 85 42 27" fill="#5a95b9"/>
+    <ellipse cx="59" cy="23" rx="47" ry="12" fill="#7caaca"/><ellipse cx="59" cy="23" rx="42" ry="8" fill="#173c54"/></svg>
+    <p>Settle into the morning with a mug in soft matte blue. This 12 oz ceramic cup holds your first coffee or an afternoon tea. Wash by hand after use.</p></div>`,
+  },
+};
 const written = [];
-
+const list = lines => `<ul>${lines.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+const steps = `<ol class="steps">
+  <li><h3>Choose a package</h3><p>Pay once through Stripe. You’ll see the full price, delivery time and revision count here first.</p></li>
+  <li><h3>Email your files</h3><p>After checkout, use the email button to keep your order code in the subject. Send up to 20 MB from your checkout address.</p></li>
+  <li><h3>Review your work</h3><p>We email the finished files. Reply to that email for an included revision. For a new batch, choose a new package.</p></li>
+</ol>`;
+const rules = `<p class="small conditions">Delivery starts when we have your files and instructions. We use AI and automated checks. A person reviews work that fails those checks. If we can’t deliver, you get a full refund. <a href="/terms.html#express">Express terms</a></p>`;
+const questions = `<section class="band split" id="faq"><h2>Common questions</h2><div>${FAQ.map(([q,a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></section>`;
+const exclude = `<p class="small warning">Please skip school assignments and files with health records, ID numbers, bank or card details, passwords or other sensitive data. Only send material you have the right to share.</p>`;
+const nav = `<a class="skip" href="#main">Skip to content</a>
+<header class="mast wrap"><a class="mark" href="/"><img src="/logo.svg" width="40" height="40" alt="">Okiedoke</a>
+<nav class="menu" aria-label="Main"><a href="/express/">Express</a><a href="#faq">Questions</a><a class="button ink" href="#packages">See prices</a></nav></header>`;
+const frame = (title,desc,url,ld,content,extra = "") => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Okiedoke">
+<meta property="og:url" content="${url}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<script type="application/ld+json">${JSON.stringify(ld)}</script>
+<link rel="preload" href="/assets/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/studio.css">
+<link rel="stylesheet" href="/assets/express.css">
+<script defer src="/assets/express.js"></script>
+</head>
+<body>
+${nav}
+<main id="main">
+${content}
+${questions}
+</main>
+<footer class="foot"><a class="mark" href="/"><img src="/logo.svg" width="40" height="40" alt="">Okiedoke</a><span>Okiedoke Studios · New Jersey, USA</span>
+<nav class="links" aria-label="Footer"><a href="/express/">Express</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="mailto:hello@okiedoke.design">hello@okiedoke.design</a></nav></footer>
+${extra}</body>
+</html>
+`;
+function packages(svc) {
+  return svc.pk.map(([name, price, days, items], i) => {
+    const key = `${svc.id}-${tiers[i]}`;
+    const link = LINKS[key];
+    if (!link || new URL(link).origin !== "https://buy.stripe.com") throw new Error(`Invalid checkout for ${key}`);
+    return `<article class="card" id="${key}">
+      <h3>${esc(name)}</h3>
+      <p class="price">$${price} <span>USD · ${esc(days)}</span></p>
+      ${list(items)}
+      <a class="btn order" href="${esc(link)}" aria-label="Order ${esc(name)}, ${esc(PAGES[svc.id].short)}, $${price} USD on Stripe">Order ${esc(name)}</a>
+    </article>`;
+  }).join("\n");
+}
+function finder(svc) {
+  return `<section class="band split picker" data-type="${svc.id}" id="match" hidden>
+    <div><h2>Which package fits?</h2><p>Choose what you need. Your answers stay in this tab. Check the full details below before paying.</p></div>
+    <div class="criteria">
+      <label>What should we do?<select class="task"></select></label>
+      <label class="unit" hidden>Count by<select><option>Rows</option><option>PDF pages with selectable text</option><option>Scanned PDF</option></select></label>
+      <label class="number"><span class="what"></span><input type="number" min="1" value="1" step="1" inputmode="numeric" class="size" aria-describedby="recommendation"></label>
+      <p id="recommendation" role="status"></p>
+      <a class="textlink" id="view" href="#packages">Compare packages</a>
+    </div>
+  </section>`;
+}
+function sample(svc) {
+  const d = samples[svc.id];
+  return `<figure class="example ${svc.id}"><div class="sheet">
+    <p class="label">Fictional example · ${esc(svc.pk[d.tier][0])}</p>
+    <p class="brief">“${esc(d.brief)}”</p>
+    <div class="art"><p class="sampletitle">${esc(d.name)}</p>${d.preview}</div>
+  </div></figure>`;
+}
+function prompt(svc,p) {
+  return `<div class="briefing">
+    <h3>What to send</h3>${list(p.send)}
+    <button class="textlink download" data-service="${svc.id}" type="button" hidden>Save a blank brief (.txt)</button>
+    <p class="small">Save a copy for your next batch. Keep your original files, as we delete ours 30 to 32 days after final delivery.</p>
+  </div>`;
+}
 for (const svc of CATALOG) {
   const p = PAGES[svc.id];
   if (!p) throw new Error(`No page copy for service ${svc.id}`);
   const url = `${BASE}/express/${p.slug}/`;
-  const cards = svc.pk.map(([name, price, days, items], i) => {
-    const link = LINKS[`${svc.id}-${tiers[i]}`];
-    if (!link) throw new Error(`Missing Stripe link for ${svc.id}-${tiers[i]}`);
-    return `<div class="card"><h3>${esc(name)}</h3><div class="price">$${price} <small>delivered in ${esc(days)}</small></div><ul>${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul><a class="btn" href="${esc(link)}">Order ${esc(name)}</a></div>`;
-  }).join("\n");
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -136,86 +231,91 @@ for (const svc of CATALOG) {
         { "@type": "ListItem", position: 3, name: p.short, item: url } ] },
     ],
   };
-  const others = CATALOG.filter(s => s.id !== svc.id).map(s => `<li><a href="../${PAGES[s.id].slug}/">${esc(PAGES[s.id].short)}</a></li>`).join("");
-  const html = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(p.title)} | Okiedoke Express</title>
-<meta name="description" content="${esc(p.description)}">
-<link rel="canonical" href="${url}">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Okiedoke">
-<meta property="og:url" content="${url}">
-<meta property="og:title" content="${esc(p.title)}">
-<meta property="og:description" content="${esc(p.description)}">
-<script type="application/ld+json">${JSON.stringify(ld)}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-${CSS}
-</style>
-</head>
-<body>
-<div class="wrap">
-<header><a href="/"><img src="/logo.svg" alt="">Okiedoke</a><nav class="crumb" aria-label="Breadcrumb"><a href="/express/">Okiedoke Express</a> / ${esc(p.short)}</nav></header>
-<main>
-<section class="hero" style="margin-top:0">
-<h1>${esc(p.h1)}</h1>
-<p>${esc(p.intro)}</p>
+  const others = CATALOG.filter(s => s.id !== svc.id).map(s => `<a href="../${PAGES[s.id].slug}/">${esc(PAGES[s.id].short)}</a>`).join("");
+  const html = frame(p.title+" | Okiedoke Express", p.description, url, ld, `<section class="banner service">
+  <div class="banner-copy">
+    <p class="label"><a href="/express/">Express</a> / ${esc(p.short)}</p>
+    <h1>${esc(samples[svc.id].title)}</h1>
+    <p>${esc(p.intro)}</p>
+    <div class="actions"><a class="button" href="#packages">From $${svc.pk[0][1]} USD <span class="arrow" aria-hidden="true">↓</span></a><a class="textlink match" href="#match" hidden>Find my package</a></div>
+    <p class="small">From ${esc(svc.pk[0][2])} after we receive your files and instructions. At least one revision included.</p>
+  </div>
+  ${sample(svc)}
 </section>
-
-<section aria-labelledby="pk">
-<h2 id="pk">Packages</h2>
-<div class="pk">
-${cards}
-</div>
-<p class="clock">Delivery times start when we have your files and instructions. You pay securely by card through Stripe.</p>
+${finder(svc)}
+<section class="band tinted" id="packages">
+  <div class="section-top"><h2>Packages</h2><p>One payment through Stripe. The clock starts when we have your files and instructions.</p></div>
+  ${exclude}
+  <div class="pk">${packages(svc)}</div>
+  ${rules}
 </section>
-
-<section class="cols" aria-label="Details">
-<div class="box"><h2>What you can ask for</h2><ul>${p.asks.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
-<div class="box"><h2>What you get</h2><ul>${p.gets.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
-<div class="box"><h2>What to send us</h2><ul>${p.send.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+<section class="band split prepare">
+  <div><h2>Before you order</h2><p>You can prepare the brief now. Email your materials only after checkout using your order code.</p>
+  ${prompt(svc,p)}</div>
+  <div><h3>What we can do</h3>${list(p.asks)}<h3>What you get</h3>${list(p.gets)}</div>
 </section>
-
-<section aria-labelledby="how">
-<h2 id="how">How it works</h2>
-<div class="steps">
-<div class="step"><b>1. Pick a package.</b> Pay securely by card through Stripe.</div>
-<div class="step"><b>2. Send your files.</b> After you pay, the next page gives you an email button with your order code already filled in.</div>
-<div class="step"><b>3. Get your files.</b> Delivered by email within the package time, with revisions included.</div>
-</div>
-</section>
-
-<section aria-labelledby="faq">
-<h2 id="faq">Questions</h2>
-${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("\n")}
-<p class="clock">Full details are in our <a href="/terms.html#express">terms</a>.</p>
-</section>
-
-<section aria-labelledby="more">
-<h2 id="more">Other Express services</h2>
-<ul class="more">${others}<li><a href="/express/">All packages</a></li></ul>
-</section>
-</main>
-<footer>Okiedoke Studios, New Jersey, USA. <a href="/privacy.html">Privacy</a> and <a href="/terms.html">Terms</a>.</footer>
-</div>
-</body>
-</html>
-`;
+<section class="band dark"><h2>How it works</h2>${steps}</section>
+<nav class="links wrap other" aria-label="Other Express services"><strong>Other services</strong>${others}</nav>`);
   const out = path.join(root, "express", p.slug, "index.html");
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, html);
   written.push(url);
 }
 
-const pages = [`${BASE}/`, `${BASE}/express/`, ...written, `${BASE}/terms.html`, `${BASE}/privacy.html`];
+// Keep the editable store constants intact. Also write out every package for
+// visitors with scripts disabled and for direct links to individual services.
+const sourceStart = store.indexOf("const LINKS = {");
+const sourceEnd = store.indexOf("];", store.indexOf("const CATALOG = [")) + 2;
+if (sourceStart < 0 || sourceEnd <= sourceStart || CATALOG.length !== 4) throw new Error("Store source is incomplete");
+const raw = store.slice(sourceStart, sourceEnd);
+const services = ["copy","data","excel","slides"].map(id => CATALOG.find(s => s.id === id));
+const directory = services.map(s => {
+  const p = PAGES[s.id];
+  return `<a class="rowlink" href="/express/${p.slug}/"><h3>${esc(p.short)}</h3><p>${esc(s.blurb)}</p><span>From $${s.pk[0][1]} <span class="arrow" aria-hidden="true">↗</span></span></a>`;
+}).join("\n");
+const catalog = services.map(s => {
+  const p = PAGES[s.id];
+  return `<section class="svc" id="${s.id}" aria-label="${esc(p.short)}">
+    <div class="section-top"><h3>${esc(s.name)}</h3><a class="textlink" href="/express/${p.slug}/">See example and check fit <span class="arrow" aria-hidden="true">→</span></a></div>
+    <div class="pk">${packages(s)}</div>
+  </section>`;
+}).join("\n");
+const ld = {
+  "@context":"https://schema.org", "@type":"ItemList", name:"Okiedoke Express services",
+  itemListElement:services.map((s,i) => ({"@type":"ListItem", position:i+1, name:s.name, url:BASE+"/express/"+PAGES[s.id].slug+"/"})),
+};
+const index = frame("Okiedoke Express | Spreadsheets, slides, clean data and product copy",
+  "See samples, check your project size and pick a fixed-price package from $25 USD. Get your files by email in 2 to 5 days after we have everything we need.",
+  BASE+"/express/", ld, `<section class="banner">
+  <div class="banner-copy">
+    <p class="label">Okiedoke Express</p>
+    <h1>Get that file off your to-do list</h1>
+    <p>Send your product notes, messy spreadsheet or unfinished slides. We’ll email the finished work in 2 to 5 days once we have your files and instructions.</p>
+    <div class="actions"><a class="button" href="#examples">See work samples <span aria-hidden="true">↓</span></a><a class="textlink" href="#packages">All 12 packages</a></div>
+    <p class="small">From $25 USD · Fixed price · At least one revision</p>
+  </div>
+  <figure class="hero-art"><img src="/assets/desk.svg" width="780" height="620" fetchpriority="high" alt="A blue mug, pencil and printed charts on the studio desk."></figure>
+</section>
+<section class="band directory" id="examples">
+  <div class="section-top"><h2>What are you working on?</h2><p>Choose a service for a sample, a package finder and a brief you can reuse.</p></div>
+  ${directory}
+</section>
+<section class="band dark"><h2>How it works</h2>${steps}</section>
+<section class="band tinted" id="packages">
+  <div class="section-top"><h2>All packages</h2><p>One payment through Stripe. Times start when we have your files and instructions.</p></div>
+  <nav class="links svcnav" aria-label="Jump to service">${services.map(s => `<a href="#${s.id}">${esc(PAGES[s.id].short)}</a>`).join("")}</nav>
+  ${exclude}
+  ${rules}
+  <div id="catalog">${catalog}</div>
+  <a class="textlink" href="#examples">Back to samples ↑</a>
+</section>`, `<script>
+// Update these constants and run node tools/express-pages.mjs to refresh the store.
+${raw}
+</script>
+`);
+fs.writeFileSync(path.join(root, "express/index.html"),index);
+
+const pages = [`${BASE}/`, `${BASE}/express/`, ...written, `${BASE}/lead-catcher/`, `${BASE}/terms.html`, `${BASE}/privacy.html`];
 fs.writeFileSync(path.join(root, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(u => `  <url><loc>${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 console.log(`Wrote ${written.length} service pages and sitemap.xml (${pages.length} URLs)`);
