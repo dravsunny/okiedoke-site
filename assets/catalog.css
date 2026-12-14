@@ -1,0 +1,42 @@
+.banner{grid-template-columns:1.1fr 1fr}
+.banner-copy{min-width:0}
+.counter{padding:42px var(--edge) 52px 40px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#c6ddcd;overflow:hidden}
+.mug{display:block;width:94%;max-width:510px;margin:0 0 -1%;z-index:1}
+.ticket{width:100%;max-width:496px;padding:22px 26px;background:var(--white);border:2px solid var(--ink);border-radius:9px;box-shadow:8px 8px 0 var(--ink);transform:rotate(-1.5deg);font-size:clamp(15px,1.3vw,19px)}
+.ticket figcaption{display:flex;justify-content:space-between;gap:8px;padding-bottom:12px;border-bottom:2px dashed var(--rule);font-weight:700;align-items:center}
+.ticket figcaption span,.ticket p{color:var(--soft);font-size:.9em;font-weight:500}
+.ticket table{border-collapse:collapse;width:100%;text-align:left;margin:8px 0 14px}
+.ticket th,.ticket td{padding:7px 4px;border-bottom:1px solid var(--rule);line-height:1.3}
+.ticket tr>:last-child{text-align:right}
+.ticket mark{background:#ffe2af;color:#823717;padding:2px 6px;border-radius:4px;font-weight:700}
+.ticket td:first-child,.refs{font-variant-numeric:tabular-nums}
+#paste{margin-top:20px;border-bottom:0}
+.paster{display:flex;align-items:center;gap:12px}
+.paster button{flex-shrink:0;padding-inline:16px}
+#paste label{font-size:16px}
+@media(max-width:600px){.paster{align-items:start;flex-direction:column;gap:0}.paster button{padding-block:10px}}
+#paste textarea{resize:vertical;font:15px/1.3 ui-monospace,monospace;margin:10px 0}
+#error:not(:empty){margin-top:18px;color:#9a341c;font-weight:600}
+#workspace{padding-block:clamp(42px,5vw,80px);background:var(--white)}
+#workspace :focus[tabindex="-1"]{outline:none}
+.workspace{display:grid;gap:clamp(30px,7vw,120px);grid-template-columns:minmax(0,.68fr) minmax(0,1.32fr);align-items:start}
+.workspace aside{padding:24px;background:var(--paper);border-block:1px solid var(--rule)}
+#workspace label,#paste label{display:block;font-weight:600;margin:14px 0 6px}
+#workspace select,#all,textarea{display:block;max-width:100%;width:100%;padding:10px 12px;min-height:48px;background:var(--white);border:1px solid var(--soft);border-radius:5px}
+#workspace aside .small,#limits,#all,#scope{margin-top:16px}
+#workspace #status{font:500 clamp(24px,2.3vw,34px)/1.2 var(--headline);margin-bottom:18px}
+#findings>div{border-top:1px solid var(--rule);padding-block:16px}
+#findings>div:last-child{border-bottom:1px solid var(--rule)}
+#findings h3{font:700 20px/1.35 Figtree,system-ui,sans-serif;letter-spacing:0}
+.refs{font-size:16px;font-weight:600;color:#943519;margin:3px 0 8px}
+.help{padding-top:28px;margin-top:36px;border-top:2px solid var(--ink)}
+#workspace #advice,.guide p,#guide .guide h3+p{margin-top:10px;color:var(--soft)}
+#workspace label.merge{display:flex;align-items:center;gap:10px;margin-top:20px;cursor:pointer}
+#merge{accent-color:var(--green);height:20px;width:20px;flex-shrink:0}
+#scope{font-weight:600;color:var(--green)}
+#guide h3:not(:first-child){margin-top:30px}
+#guide h3+p{max-width:58ch}
+#limits-guide .textlink{margin-top:10px}
+@media(max-width:1020px){.counter{padding:30px 28px 44px}.ticket{padding:18px}.workspace{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:24px}}
+@media(max-width:790px){.banner,.workspace{grid-template-columns:minmax(0,1fr)}.counter{padding:22px 7vw 42px}.mug{max-width:320px;width:80%}.ticket{padding:16px}.mast .menu a:not(.button){display:none}.workspace aside{padding:16px}.ticket tr>:first-child{padding-left:0}.ticket tr>:last-child{padding-right:0}}
+@media(max-width:360px){.mast .button{padding-inline:10px}.ticket{font-size:14px;padding:12px}.ticket td{padding-inline:3px}}

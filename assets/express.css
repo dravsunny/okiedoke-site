@@ -85,3 +85,6 @@ li::marker{color:var(--green)}
  .directory .rowlink h3{font-size:21px}.sheet{padding:26px 16px}.slide-art{padding:16px}
  .sheet .label{font-size:14px}.sheet table{font-size:13px}
 }
+.check-promo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 22px;padding:14px var(--edge);background:#daeade;color:var(--ink);font-size:16px;border-bottom:1px solid #aecfbc}
+.check-promo .textlink{color:#15523e;font-size:18px}
+@media(max-width:790px){.check-promo{padding-block:18px 22px}}

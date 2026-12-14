@@ -175,6 +175,7 @@ ${questions}
 ${extra}</body>
 </html>
 `;
+const catalogCheck = `<p class="check-promo"><a class="textlink" href="/express/catalog-checker/">Try the free product CSV checker <span aria-hidden="true">→</span></a><span>Spot repeated SKUs and conflicting prices in your browser. Your file stays on your device.</span></p>`;
 function packages(svc) {
   return svc.pk.map(([name, price, days, items], i) => {
     const key = `${svc.id}-${tiers[i]}`;
@@ -242,7 +243,7 @@ for (const svc of CATALOG) {
   </div>
   ${sample(svc)}
 </section>
-${finder(svc)}
+${['data','copy'].includes(svc.id) ? catalogCheck+'\n' : ''}${finder(svc)}
 <section class="band tinted" id="packages">
   <div class="section-top"><h2>Packages</h2><p>One payment through Stripe. The clock starts when we have your files and instructions.</p></div>
   ${exclude}
@@ -296,6 +297,7 @@ const index = frame("Okiedoke Express | Spreadsheets, slides, clean data and pro
   </div>
   <figure class="hero-art"><img src="/assets/desk.svg" width="780" height="620" fetchpriority="high" alt="A blue mug, pencil and printed charts on the studio desk."></figure>
 </section>
+${catalogCheck}
 <section class="band directory" id="examples">
   <div class="section-top"><h2>What are you working on?</h2><p>Choose a service for a sample, a package finder and a brief you can reuse.</p></div>
   ${directory}
@@ -315,7 +317,7 @@ ${raw}
 `);
 fs.writeFileSync(path.join(root, "express/index.html"),index);
 
-const pages = [`${BASE}/`, `${BASE}/express/`, ...written, `${BASE}/lead-catcher/`, `${BASE}/terms.html`, `${BASE}/privacy.html`];
+const pages = [`${BASE}/`, `${BASE}/express/`, ...written, `${BASE}/express/catalog-checker/`, `${BASE}/lead-catcher/`, `${BASE}/terms.html`, `${BASE}/privacy.html`];
 fs.writeFileSync(path.join(root, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(u => `  <url><loc>${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 console.log(`Wrote ${written.length} service pages and sitemap.xml (${pages.length} URLs)`);

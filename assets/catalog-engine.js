@@ -1,0 +1,197 @@
+// Pure, bounded checks. No network, storage, code evaluation or spreadsheet formulas.
+(function () {
+  'use strict';
+  const limit = 5 * 1024 * 1024;
+  const sample = [
+    'SKU,Product,Color,Price',
+    '00107,"Enamel mug, 12 oz",Ink,18.00',
+    '00107,"Enamel mug, 12 oz",Ink,16.00',
+    '00108,"Enamel mug, 12 oz",Cedar,18.00',
+    'BK-40,Field book,Pine,14.00',
+    'BK-40,Field book,Pine,14.00',
+    'PN-04,Sketch pencil,Ochre,',
+    'PN-05,Sketch pencil,Navy,3.50',
+    'AC-41,Canvas pouch,Natural,22.00'
+  ].join('\r\n');
+  const errors = {
+    blank: ['Missing SKU', 'Look up the identifier in the source. Some extra image rows or custom products can legitimately have no SKU.'],
+    spaces: ['Space around SKU', 'Check whether the spaces are intentional before trimming. Keep leading zeros.'],
+    lookalike: ['Similar SKU spellings', 'Check letter case, invisible characters and leading zeros against the supplier’s original. We kept these codes separate.'],
+    exponent: ['SKU looks like an exponent', 'Compare with the supplier’s original. If the spreadsheet rounded a long code, formatting it again cannot restore lost digits.'],
+    duplicate: ['Exact repeat', 'Every field matches another row. Check whether each row represents a separate item or location before removing a copy.'],
+    shared: ['SKU on different rows', 'Check variants, lots and locations. A shared identifier alone does not prove a duplicate.'],
+    conflict: ['Different prices for one SKU', 'Compare currency, pack size, variant and selling period. Confirm which price belongs to each item.'],
+    missing: ['Missing price', 'Check the price list. Never silently treat a blank as zero.'],
+    price: ['Unclear price', 'Check separators, negative amounts and text. This value was left out of the price comparison.'],
+    zero: ['Zero price', 'Confirm the product is intentionally free.']
+  };
+  function parse(input) {
+    if (typeof input !== 'string' || input.length > limit || new TextEncoder().encode(input).length > limit) throw Error('Choose a file or paste up to 5 MiB of text.');
+    const text = input.replace(/^\uFEFF/, '');
+    if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(text)) throw Error('This does not look like a text export. Save a UTF-8 CSV first.');
+    // Detect the delimiter on the first record, ignoring punctuation in quoted headings.
+    const counts = new Map([[',',0],['\t',0],[';',0]]);
+    let inside = false;
+    for (const c of text) {
+      if (c === '"') inside = !inside;
+      if (!inside && /[\r\n]/.test(c)) break;
+      if (!inside && counts.has(c)) counts.set(c,counts.get(c)+1);
+    }
+    const sep = [...counts.keys()].sort((a,b)=>counts.get(b)-counts.get(a))[0];
+    const rows = [];
+    let row=[], value='', quoted=false, closed=false, cells=0, header, record=1, empty=0;
+    function field() {
+      if (row.length >= 250 || ++cells > 1000000) throw Error('Use at most 250 columns and 1 million cells. Export just the columns you need.');
+      row.push(value);
+      value=''; closed=false;
+    }
+    function finish() {
+      field();
+      if (!header) {
+        if (!row.some(v=>v.trim())) throw Error('Start with a header row, for example SKU, Product, Price.');
+        header = row;
+      } else if (row.every(v=>!v.trim())) {
+        empty++;
+      } else {
+        if (row.length!==header.length) throw Error('Record '+record+' has '+row.length+' fields. Expected '+header.length+'. Check separators and quotation marks.');
+        if (rows.length===10000) throw Error('This file has over 10,000 data rows. No partial report was made. Check the scope before ordering.');
+        rows.push({n:record, cells:row});
+      }
+      row=[]; record++;
+    }
+    for (let i=0;i<text.length;i++) {
+      const c=text[i];
+      if (quoted) {
+        if (c!=='"') value+=c;
+        else if (text[i+1]==='"') {value+='"';i++;}
+        else {quoted=false;closed=true;}
+      } else if (c===sep) field();
+      else if (c==='\n'||c==='\r') {
+        finish();
+        if (c==='\r' && text[i+1]==='\n') i++;
+      } else if (closed || (c==='"' && value!=='')) {
+        throw Error('Check quotation marks in record '+record+'. Double any quote inside a quoted field.');
+      } else if (c==='"') quoted=true;
+      else value+=c;
+    }
+    if (quoted) throw Error('Record '+record+' has an unclosed quote. Check the original export.');
+    if (value || row.length || closed) finish();
+    if (!rows.length) throw Error('Include column headings and at least one product row.');
+    return {header,rows,empty};
+  }
+  function guess(header, keys) {
+    const candidates = header.map((h,i)=>keys.includes(h.trim().toLowerCase().replace(/[\s_-]+/g,''))?i:-1).filter(i=>i>=0);
+    return candidates.length===1?candidates[0]:-1;
+  }
+  function columns(header) {
+    return {
+      sku:guess(header,['sku','variantsku','productsku','itemcode','stockkeepingunit','itemsku']),
+      price:guess(header,['price','variantprice','sellingprice','retailprice','saleprice','unitprice'])
+    };
+  }
+  // No rounding or inferred currency conversion. More than two decimal places are ambiguous.
+  function amount(raw) {
+    let v=raw.trim().replace(/^[$€£]\s*/,'');
+    if (/^\d{1,3}(?:,\d{3})+\.\d{1,2}$/.test(v)) v=v.replaceAll(',','');
+    if (!v) return raw.trim()?'price':'missing';
+    if (!/^\d+(?:[.,]\d{1,2})?$/.test(v)) return 'price';
+    const [whole, fraction='']=v.split(/[.,]/);
+    return whole.replace(/^0+(?=\d)/,'')+'.'+fraction.padEnd(2,'0');
+  }
+  function inspect(table, sku, price=-1) {
+    const valid = i=>Number.isInteger(i) && i>=0 && i<table.header.length;
+    if (!valid(sku)) throw Error('Choose the column that holds your SKUs.');
+    if (price!==-1 && (!valid(price) || price===sku)) throw Error('Choose different SKU and price columns, or skip the price check.');
+    const flagged=new Map(), group=new Map(), similar=new Map(), currencies=new Set(), results=[];
+    if (price!==-1) {
+      for (const {cells} of table.rows) {
+        const symbol=cells[price].trim().match(/^[$€£]/);
+        if (symbol) currencies.add(symbol[0]);
+      }
+      if (currencies.size>1) throw Error('More than one currency symbol found. Use a single currency or skip price checks.');
+    }
+    const flag=(n,code)=>{
+      if (!flagged.has(n)) flagged.set(n,new Set());
+      flagged.get(n).add(code);
+    };
+    for (const {n,cells} of table.rows) {
+      const id=cells[sku].trim();
+      if (!id) flag(n,'blank');
+      if (id && id!==cells[sku]) flag(n,'spaces');
+      if (/^[+-]?\d+(?:[.,]\d+)?e[+-]?\d+$/i.test(id)) flag(n,'exponent');
+      const money=price===-1?null:amount(cells[price]);
+      if (money==='missing'||money==='price') flag(n,money);
+      if (money==='0.00') flag(n,'zero');
+      if (!id) continue;
+      // A hint, never a join key. Ignore padding only on all-numeric codes.
+      const cleaned=id.normalize('NFKC').replace(/[\u200b-\u200d\u2060\ufeff]/g,'').toUpperCase();
+      const loose=/^\d+$/.test(cleaned)?cleaned.replace(/^0+(?=\d)/,''):cleaned;
+      if (!similar.has(loose)) similar.set(loose,new Set());
+      similar.get(loose).add(id);
+      if (id!==id.replace(/[\u200b-\u200d\u2060\ufeff]/g,'')) flag(n,'lookalike');
+      if (!group.has(id)) group.set(id,[]);
+      group.get(id).push({n,cells,money});
+    }
+    for (const keys of similar.values()) {
+      if (keys.size>1) for (const key of keys) for (const item of group.get(key)) flag(item.n,'lookalike');
+    }
+    for (const items of group.values()) {
+      if (items.length<2) continue;
+      const lines=new Map(), prices=new Set();
+      for (const {n,cells,money} of items) {
+        const key=JSON.stringify(cells);
+        if (lines.has(key)) {
+          flag(lines.get(key),'duplicate'); flag(n,'duplicate');
+        } else lines.set(key,n);
+        if (money && !['price','missing'].includes(money)) prices.add(money);
+      }
+      for (const {n,money} of items) {
+        if (prices.size>1 && prices.has(money)) flag(n,'conflict');
+        else if (lines.size>1) flag(n,'shared');
+      }
+    }
+    for (const [code,[title,detail]] of Object.entries(errors)) {
+      const refs=table.rows.filter(r=>flagged.get(r.n)?.has(code)).map(r=>r.n);
+      if (refs.length) results.push({code,title,detail,refs});
+    }
+    return {total:table.rows.length, empty:table.empty, count:flagged.size, checksPrice:price!==-1, results};
+  }
+  function report(r) {
+    const lines=[
+      'OKIEDOKE   /   PRODUCT CSV REVIEW',
+      r.total+' data rows, '+r.count+' to review. Empty lines skipped: '+r.empty+'.',
+      'SKU comparison is case-sensitive after trimming outside spaces.',
+      r.checksPrice?'Prices compared as written, without currency or unit conversion.':'Price checks were skipped.',
+      'Record 1 is the header. A quoted line break stays inside its record.',
+      'Checks are limited. This is not an approval to import, merge or delete.',
+      ''
+    ];
+    const excluded=r.results.filter(x=>x.code==='price'||x.code==='missing').reduce((sum,x)=>sum+x.refs.length,0);
+    if (excluded) lines.push('Missing or unclear prices excluded from comparison: '+excluded+'.','');
+    for (const x of r.results) lines.push(x.title+' ('+x.refs.length+')','Records '+x.refs.join(', '),x.detail,'');
+    if (!r.count) lines.push('No flags in the selected checks. Verify variants, currency and platform requirements separately.','');
+    return lines.concat('https://okiedoke.design/express/catalog-checker/').join('\r\n');
+  }
+  function brief(r,combinedCount) {
+    return [
+      'OKIEDOKE EXPRESS   /   CATALOG CLEANUP',
+      'Prepare before ordering. After payment, paste the completed instructions into the order email and attach your source files.',
+      'Keep the original Express order subject and send from your checkout email. No sensitive information or account access.',
+      '', 'Source: Okiedoke catalog checker. This file: '+r.total+' data rows, '+r.count+' flagged.',
+      combinedCount?'I have multiple files. Total rows across all files: '+combinedCount:'One file. Total rows including any other sheets: ____',
+      'What I want changed: ____',
+      'Which column or combination of columns identifies the same item: ____',
+      'Which exact repeats should be removed, if any: ____',
+      'Fields to preserve as text, including leading zeros: ____',
+      'Currency, units and formatting: ____',
+      'Keep conflicting values for my review. Do not guess missing values.',
+      combinedCount?'How files should be joined and the field to summarize: ____':'Example of a correctly formatted row: ____',
+      'Output format (Excel or CSV): ____',
+      '', 'Review the original records. The free checker does not confirm errors or authorize changes.',
+      ...r.results.map(x=>x.title+' · '+x.refs.length+' records')
+    ].join('\r\n');
+  }
+  const api=Object.freeze({sample,limit,parse,columns,inspect,report,brief});
+  if (typeof module!=='undefined' && module.exports) module.exports=api;
+  else window.CatalogCheck=api;
+})();

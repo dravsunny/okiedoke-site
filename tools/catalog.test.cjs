@@ -1,0 +1,84 @@
+// Run with node --test tools/catalog.test.cjs. Synthetic inputs only.
+const { test }=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'), path=require('node:path');
+const e=require('../assets/catalog-engine.js');
+const check=(text,sku=0,price=1)=>e.inspect(e.parse(text),sku,price);
+const flags=result=>Object.fromEntries(result.results.map(x=>[x.code,x.refs]));
+test('eight-row fixture counts rows, not total flags',()=>{
+  const r=check(e.sample,0,3);
+  assert.deepEqual([r.total,r.count],[8,5]);
+  assert.deepEqual(flags(r),{duplicate:[5,6],conflict:[2,3],missing:[7]});
+  const sampleFile=fs.readFileSync(path.resolve(__dirname,'../express/catalog-checker/stock-clean.csv'),'utf8');
+  const clean=e.parse(sampleFile).rows,raw=e.parse(e.sample).rows;
+  assert.equal(clean.length,7);
+  assert.deepEqual(clean.map(x=>x.cells.slice(0,4)),raw.filter(x=>x.n!==6).map(x=>x.cells));
+  assert.equal(clean.filter(x=>x.cells[4]).length,3);
+});
+test('header aliases, uncertain assignments, same-column refusal',()=>{
+  assert.deepEqual(e.columns(['Title','Variant SKU ','Variant Price']),{sku:1,price:2});
+  assert.deepEqual(e.columns(['Price','Price','SKU','Item code']),{sku:-1,price:-1});
+  assert.throws(()=>check(e.sample,0,0),/different/);
+  assert.throws(()=>check(e.sample,-1),/choose/i);
+  assert.throws(()=>check(e.sample,0,4),/different/);
+});
+test('quotes, BOM, embedded CRLF, escaped punctuation and empty lines',()=>{
+  const t=e.parse('\ufeffSKU,Name,Price\r\n"0003","One, ""two""\r\nthree",12\r\n\r\n0004,next,14\n');
+  assert.deepEqual(t.rows,[{n:2,cells:['0003','One, "two"\r\nthree','12']},{n:4,cells:['0004','next','14']}]);
+  assert.equal(t.empty,1);
+  assert.deepEqual(e.parse('"Item, vendor";SKU;price\rA;002;9,60').rows[0].cells,['A','002','9,60']);
+  assert.equal(check('SKU\tprice\r\n12\t12.5\r\n11\t0,50').count,0);
+});
+test('identifier matching retains zeros, distinguishes case and flags exponential notation',()=>{
+  const r=check('SKU,Price\n003,1\n3,1\nx,1\nX,1\n x ,1\n,1\n1.23E+14,2\n__proto__,1');
+  assert.deepEqual(flags(r),{blank:[7],spaces:[6],lookalike:[2,3,4,5,6],exponent:[8],shared:[4,6]});
+  assert.equal(r.count,7);
+});
+test('separate variants and prices from true identical records',()=>{
+  let r=check('sku;price;color\nx;5.00;a\nx;5,0;b\nx;005;c\nx;005;c\nx;;d');
+  assert.deepEqual(flags(r),{duplicate:[4,5],shared:[2,3,4,5,6],missing:[6]});
+  assert.equal(r.count,5);
+  r=check('sku,price\nx,1\nx,2\nx,1');
+  assert.deepEqual(flags(r),{duplicate:[2,4],conflict:[2,3,4]});
+  assert.equal(r.count,3);
+});
+test('do not silently coerce missing prices, currency or separators',()=>{
+  const r=check('sku;price\nx;0\ny;00.00\nz;-4\na;5,000.00\nb;£6\nc;\nd;0,05\ne;1.234\nf;+5');
+  assert.deepEqual(flags(r),{missing:[7],price:[4,9,10],zero:[2,3]});
+  assert.equal(check('SKU\nZ12\n0001',0,-1).count,0);
+});
+test('save contains no raw headers, codes, prices or formula text',()=>{
+  const r=check('MyPrivateSKU,Price\n=privateCode,3999\n=privateCode,3\n@neverinclude,-2');
+  for(const t of [e.report(r),e.brief(r,null),e.brief(r,3002)]) assert.doesNotMatch(t,/private|neverinclude|3999/i);
+  assert.match(e.brief(r,3002),/3002/);
+  assert.match(e.report(r),/Records 2, 3/);
+});
+test('reject malformed input, binary data and oversize tables without partial analysis',()=>{
+  for(const bad of ['','\nSKU\na','SKU,Title','sku,pr\n"123,0','a,b\n3,4,5','a,b\n1','x\na"','x\n"q"x','x\nz\0','x'.repeat(e.limit+1),'x\n'+'â'.repeat(e.limit/2),'a,'.repeat(250)+'b\n1','SKU\n'+'x\n'.repeat(10001)])assert.throws(()=>e.parse(bad));
+  const r=check('SKU,Price\n'+'A,1\n'.repeat(10000));
+  assert.equal(r.count,10000);
+  assert.equal(r.results[0].refs[9999],10001);
+});
+test('deterministic round trips for supplier commas, quotes, tabs and line breaks',()=>{
+  const pieces=['A','"','\t',';',',','£','\n','\r\n','Я','001',' ', '🎨'];
+  let n=24691;
+  const next=()=>n=(n*48271)%2147483647;
+  for (const sep of [',',';','\t']) {
+    const rows=Array.from({length:800},()=>Array.from({length:6},()=>Array.from({length:next()%12},()=>pieces[next()%pieces.length]).join('')));
+    const body=rows.map(row=>row.map(x=>'"'+x.replaceAll('"','""')+'"').join(sep)).join('\r\n');
+    const raw=['sku','price','opt1','opt2','title','text'].join(sep)+'\r\n'+body;
+    assert.deepEqual(e.parse(raw).rows.map(r=>r.cells),rows);
+  }
+});
+test('skip whitespace and empty spreadsheet records without counting a higher price band',()=>{
+  const r=check('sku,price\nA,4\n'+',\n'.repeat(4000)+'  ,  \na,3\n\u200bA,2');
+  assert.deepEqual([r.total,r.empty],[3,4001]);
+  assert.deepEqual(flags(r),{lookalike:[2,4004,4005]});
+});
+test('a single currency can be compared without conversion, uncertain values remain visible',()=>{
+  const r=check('sku;price\n001;$1,112.45\n001;$1112.40\n002;$1,000\n003;');
+  assert.deepEqual(flags(r),{conflict:[2,3],price:[4],missing:[5]});
+  assert.match(e.report(r),/excluded from comparison: 2/);
+  assert.throws(()=>check('sku;price\nA;€8\nA;$9'),/currency/);
+  assert.equal(check('sku;price\nA;€8\nA;$9',0,-1).count,2);
+});

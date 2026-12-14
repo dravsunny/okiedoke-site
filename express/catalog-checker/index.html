@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Free product CSV checker for duplicate SKUs and price conflicts | Okiedoke</title>
+<meta name="description" content="Find repeated SKUs, missing prices and price conflicts before a catalog import. Check up to 10,000 rows in your browser and download a free report. No sign-up.">
+<link rel="canonical" href="https://okiedoke.design/express/catalog-checker/">
+<meta property="og:title" content="Check a product CSV before you import it">
+<meta property="og:description" content="Spot conflicting prices and duplicate SKUs. See exactly which records need a second look. No account or upload.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://okiedoke.design/express/catalog-checker/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/studio.css">
+<link rel="stylesheet" href="/assets/catalog.css">
+<script defer src="/assets/catalog-engine.js"></script>
+<script defer src="/assets/catalog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast wrap">
+<a class="mark" href="/"><img src="/logo.svg" width="40" height="40" alt="">Okiedoke</a>
+<nav class="menu" aria-label="Main"><a href="/express/">Express</a><a href="#guide">How to check</a><a class="button ink" href="/express/data-cleanup/">Cleanup prices</a></nav>
+</header>
+<main id="main">
+<section class="banner" aria-labelledby="intro">
+  <div class="banner-copy">
+    <p class="label">Free product CSV checker</p>
+    <h1 id="intro">One SKU.<br>Two prices?</h1>
+    <p>Catch duplicate rows, missing product codes and prices that disagree before you import your next catalog.</p>
+    <div class="actions" id="start" hidden>
+      <button class="button" id="pick" type="button"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 13V2m-5 5 5-5 5 5M2 12v5h16v-5"/></svg>Choose a CSV</button>
+      <button class="textlink" id="sample" type="button">Try the 8-row example <span aria-hidden="true">↓</span></button>
+    </div>
+    <p class="small">Your file stays in this tab. No upload or sign-up.<br>UTF-8 CSV or TSV · Up to 5 MiB and 10,000 data rows</p>
+    <input type="file" id="file" hidden accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" aria-label="Product CSV">
+    <div id="paste" hidden>
+      <label for="source">Or paste rows with column headings</label>
+      <div class="paster">
+        <textarea autocomplete="off" autocorrect="off" spellcheck="false" id="source" rows="2" placeholder="SKU,Product,Price&#10;00107,Enamel mug,18.00"></textarea>
+        <button class="button ink" id="read" type="button">Check rows</button>
+      </div>
+    </div>
+    <p id="error" role="alert" tabindex="-1"></p>
+    <a class="textlink" hidden id="contact" href="mailto:hello@okiedoke.design?subject=Catalog%20file%20scope">Ask about file requirements before paying</a>
+    <noscript><p>Enable JavaScript to check a file locally, or use the <a href="#guide">manual steps below</a>.</p></noscript>
+  </div>
+  <div class="counter">
+    <svg class="mug" viewBox="0 0 520 214" aria-hidden="true">
+      <ellipse cx="271" cy="190" rx="183" ry="14" fill="#184639" opacity=".15"/>
+      <g transform="rotate(-6 218 122)">
+        <path fill="none" stroke="#18382f" stroke-width="32" d="M291 76C391 35 389 169 296 148"/>
+        <path fill="none" stroke="#fbf4de" stroke-width="21" d="M291 76C391 35 389 169 296 148"/>
+        <path d="M118 49L129 149Q131 189 210 190Q292 191 295 150L306 49Z" fill="#fff6de" stroke="#18382f" stroke-width="8"/>
+        <path d="M125 65L135 147Q138 178 191 182Q154 160 165 69Z" fill="#d1e2cd"/>
+        <ellipse cx="212" cy="47" rx="94" ry="27" fill="#9ec5b2" stroke="#18382f" stroke-width="8"/>
+        <path d="M145 55Q202 30 279 56Q211 76 145 55" fill="#204f41"/>
+        <path d="M172 115L192 134L237 92" stroke="#bc4022" stroke-width="13" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      </g>
+      <path d="M99 86l-30-6m39-19-20-20m285-1 21-23m-8 48 37-9" stroke="#bc4022" stroke-linecap="round" stroke-width="7"/>
+      <g transform="rotate(12 384 147)">
+        <path d="M340 97Q326 83 332 67" stroke="#18382f" stroke-width="4" fill="none"/>
+        <path d="M324 108l20-18h104v66H344l-20-20z" fill="#f7bc54" stroke="#18382f" stroke-width="4"/>
+        <circle cx="344" cy="123" r="5" fill="#18382f"/>
+        <text x="362" y="132" fill="#18382f" font-family="monospace" font-weight="bold" font-size="24">00107</text>
+      </g>
+    </svg>
+    <figure class="ticket">
+      <figcaption>Sample file <span>Stock list · CSV</span></figcaption>
+      <table><thead><tr><th>SKU</th><th>Product</th><th>Price</th></tr></thead>
+      <tbody>
+        <tr><td>00107</td><td>Enamel mug, ink</td><td><mark>$18</mark></td></tr>
+        <tr><td>00107</td><td>Enamel mug, ink</td><td><mark>$16</mark></td></tr>
+        <tr><td>00108</td><td>Enamel mug, cedar</td><td>$18</td></tr>
+      </tbody></table>
+      <p>Check which price applies before you merge.</p>
+    </figure>
+  </div>
+</section>
+<section class="band" id="workspace" aria-labelledby="file-heading" hidden>
+  <div class="section-top"><h2 tabindex="-1" id="file-heading">Review your columns</h2><button type="button" class="textlink" id="reset">Clear and start over</button></div>
+  <div class="workspace">
+    <aside>
+      <p id="sourceLabel" class="label"></p>
+      <label for="sku">SKU or product code</label>
+      <select id="sku"></select>
+      <label for="price">Price in a single currency</label>
+      <select id="price"></select>
+      <p class="small">Results update when you switch columns. Record 1 is the header. A line break inside quotes stays in the same record.</p>
+      <button type="button" id="exampleDownload" class="textlink" hidden>Save the example CSV</button>
+    </aside>
+    <div class="results">
+      <p id="status" role="status"></p>
+      <div id="detail" hidden>
+        <div id="findings"></div>
+        <p class="small" id="limits"></p>
+        <div class="actions"><button type="button" class="button ink" id="save">Download free report</button><a class="textlink" href="#guide">How to fix these</a></div>
+        <p class="small">The text report contains counts, record numbers and guidance. No product values or file name.</p>
+        <details id="worked" hidden><summary>See the finished example and change log</summary>
+          <p>In this fictional brief the store confirmed one duplicate notebook row, asked us to retain both mug prices and wanted blanks left for review. We kept the original SKU digits. Import the SKU column as text in your spreadsheet.</p>
+          <div class="actions"><a class="textlink" href="stock-clean.csv" download>Cleaned example (.csv)</a><a class="textlink" href="changes.txt" download>Changes (.txt)</a></div>
+        </details>
+        <div class="help" id="help">
+          <h3>Prefer a cleaned file?</h3>
+          <p id="advice"></p>
+          <label class="merge"><input type="checkbox" id="merge">I have additional files or sheets.</label>
+          <label id="allLabel" for="all" hidden>Total data rows across all files and sheets<input type="number" id="all" inputmode="numeric" min="1" step="1"></label>
+          <p id="scope" role="status"></p>
+          <div class="actions"><a id="package" class="textlink" href="/express/data-cleanup/#packages">See cleanup options</a><button class="textlink" id="brief" type="button">Save brief (.txt)</button></div>
+          <p class="small">A brief is a worksheet. It doesn’t send data or order anything. After payment, paste your completed instructions into the order email.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="guide" class="band tinted split">
+  <div><p class="label">Fix it yourself</p><h2>Start with the rows that disagree</h2>
+  <p>Work on a copy. Match products by SKU, then check the variant, location, unit and date before treating two rows as the same item.</p></div>
+  <div class="guide">
+    <h3>Keep the zeros in 00107</h3><p>Import the SKU column as text. If a spreadsheet already changed 00107 to 107 or rounded a long number, go back to the supplier file. Don’t guess missing digits.</p>
+    <h3>Resolve conflicting prices</h3><p>The two mugs above might have a retail price and a sale price. Confirm the intended amount from a current price list. The checker won’t pick the higher or lower value for you.</p>
+    <h3>Protect variants and images</h3><p>A second row might be a different size or a second photo. Check options and image links before removing anything. For Shopify, review its <a href="https://help.shopify.com/en/manual/products/import-export/using-csv">product CSV guide</a> before overwriting products.</p>
+  </div>
+</section>
+<section class="band split" id="limits-guide">
+  <div><h2>Before your next import</h2><p>Keep the checker handy for each new supplier file. It works without a store login.</p><a class="textlink" href="#intro">Back to the checker ↑</a></div>
+  <div>
+  <details><summary>Which files and column names work?</summary><p>Use a UTF-8 text export with commas, tabs or semicolons and one header row. Choose columns yourself if the names are unfamiliar. Limit the file to 250 columns and one million cells. For Excel, export one sheet at a time.</p></details>
+  <details><summary>What exactly is compared?</summary><p>We trim spaces at the two ends of SKUs for matching and respect capitalization. 00107 and 107 remain distinct. We flag possible lookalikes for review. Exact repeats match every parsed field for the same nonblank code. We flag missing codes, possible scientific notation and suspicious prices. Use one currency with up to two decimal places. A leading $, £ or € is optional. We read 1,200.00 as 1200. An ambiguous 1,200 needs review. A zero is a reminder to check.</p></details>
+  <details><summary>Does this approve a file for import?</summary><p>No. It checks the selected columns, not store rules, tax, inventory, existing listings or the underlying truth of your prices. It never changes the source. Review a small test import before making bulk changes.</p></details>
+  <details><summary>What does paid cleanup include?</summary><p>Standard covers duplicate removal and formatting for up to 3,000 rows at $60 USD. Premium adds merging and a summary up to 10,000 rows at $120 USD. We return a file and change log. You choose what identifies a duplicate and handle any store import. <a href="/express/data-cleanup/#packages">Compare scope and timing</a>.</p></details>
+  </div>
+</section>
+</main>
+<footer class="foot"><a class="mark" href="/"><img src="/logo.svg" width="40" height="40" alt="">Okiedoke</a><span>Okiedoke Studios · New Jersey, USA</span><nav class="links" aria-label="Footer"><a href="/express/">All services</a><a href="/terms.html#express">Terms</a><a href="/privacy.html">Privacy</a><a href="mailto:hello@okiedoke.design">hello@okiedoke.design</a></nav></footer>
+</body>
+</html>

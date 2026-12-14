@@ -1,0 +1,21 @@
+OKIEDOKE EXPRESS   /   FICTIONAL CATALOG EXAMPLE
+Data cleanup · Standard · CSV output
+
+Instructions for this example
+Keep the first BK-40 notebook and remove its confirmed duplicate. Preserve
+both prices for the mug. Leave missing prices blank. Flag open questions.
+
+Records counted from the header (record 1)
+8 product rows in
+1 exact duplicate removed (record 6 matched record 5)
+7 product rows out
+
+3 retained rows need the store's decision
+Records 2 and 3: the same SKU 00107 has prices 18.00 and 16.00.
+Record 7: PN-04 has no price. We left the field empty.
+
+Other changes
+Added the Check column. Left product codes, names, colors and price fields
+unchanged. Import the SKU column as text to retain leading zeros.
+Resolve the three open questions before using this file in a store.
+Never upload this fictional example into a live product catalog.
