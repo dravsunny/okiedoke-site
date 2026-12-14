@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to check duplicate SKUs and conflicting prices | Okiedoke</title>
+<meta name="description" content="Compare duplicate SKUs, spot a price conflict and separate exact repeats from variants in a sample CSV. Try the free checker in your browser.">
+<link rel="canonical" href="https://okiedoke.design/guides/duplicate-sku-prices/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:site_name" content="Okiedoke">
+<meta property="og:type" content="video.other">
+<meta property="og:url" content="https://okiedoke.design/guides/duplicate-sku-prices/">
+<meta property="og:title" content="How to check duplicate SKUs and conflicting prices">
+<meta property="og:description" content="Compare duplicate SKUs, spot a price conflict and separate exact repeats from variants in a sample CSV. Try the free checker in your browser.">
+<meta property="og:image" content="https://okiedoke.design/guides/media/sku-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="One mug. Two prices.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/studio.css">
+<link rel="stylesheet" href="/guides/guides.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"How to check duplicate SKUs and conflicting prices","description":"Compare duplicate SKUs, spot a price conflict and separate exact repeats from variants in a sample CSV. Try the free checker in your browser.","uploadDate":"2026-12-14T00:00:00+00:00","thumbnailUrl":["https://okiedoke.design/guides/media/sku-poster.jpg","https://okiedoke.design/guides/media/sku-share.jpg"],"contentUrl":"https://okiedoke.design/guides/media/sku.mp4","duration":"PT20S","inLanguage":"en","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"Okiedoke Studios","url":"https://okiedoke.design/"}}</script>
+<script src="/guides/share.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast wrap">
+  <a class="mark" href="/"><img src="/logo.svg" width="40" height="40" alt="">Okiedoke</a>
+  <nav class="menu" aria-label="Main"><a href="/guides/">All guides</a><a class="desk" href="/express/">Express</a><a class="desk" href="/#apps">Our apps</a></nav>
+</header>
+<main id="main">
+<article>
+  <section class="watch wrap" aria-labelledby="guide">
+    <div class="intro"><p class="label">Shop catalogs · 20 seconds</p>
+      <h1 id="guide">One SKU, two prices</h1><p class="summary">In this sample, two ink mugs have the same code. One is $18 and the other is $16. Which row should you keep? Start by keeping both.</p>
+    </div>
+    <figure class="player">
+      <video width="1080" height="1920" poster="/guides/media/sku-poster.jpg" controls playsinline preload="none" aria-label="How to check duplicate SKUs and conflicting prices">
+        <source type="video/mp4" src="/guides/media/sku.mp4">
+        <track kind="captions" src="/guides/media/sku.vtt" srclang="en" label="English">
+        <a href="/guides/media/sku.mp4">Get the MP4 video</a>
+      </video>
+      <figcaption><a href="#transcript">Transcript</a><span>Music only</span></figcaption>
+    </figure>
+    <div class="steps-next"><div class="actions"><a class="button" href="/express/catalog-checker/">Try the free CSV checker <span class="arrow" aria-hidden="true">→</span></a><a href="/guides/media/sku.pdf" download class="textlink">Get the PDF <span aria-hidden="true">↓</span></a></div>
+      <p class="small">The free checker runs in your browser. No upload or account. Try the fictional eight-row example, then check a copy of your own CSV.</p></div>
+  </section>
+  <section class="lesson wrap" aria-labelledby="how">
+    <div class="q"><p class="label">Step by step</p><h2 id="how">Which rows can be combined?</h2></div>
+    <div class="walk">
+      <ol class="steps"><li><h3>Read product codes as text</h3><p>Keep the original export. Import the SKU column as text in a working copy so 00107 keeps both leading zeros. Check the variant, pack size and location before comparing rows.</p></li>
+      <li><h3>Set aside the $2 difference</h3><p>In the example, rows 2 and 3 both say 00107, Ink. Check the current price list and promotion dates. Until you can explain $18 versus $16, leave both rows out of an import.</p></li>
+      <li><h3>Check the whole row</h3><p>Rows 5 and 6 show the same pine field book, BK-40, at $14. All fields match. Check that one listing was intended and that neither row represents a separate image or inventory entry.</p></li>
+      <li><h3>Recheck before importing</h3><p>In the example, five of eight data rows need a look. The pencil with a missing price is the fifth. Fill it from a trusted source, rerun the check and test a small import before replacing a catalog.</p></li></ol>
+      <p class="tip">Save the original export, your cleaned copy and a list of every change. Use the same review on the next supplier file.</p>
+      <details id="transcript"><summary>Video transcript</summary>
+        <p>Instrumental music plays under the on-screen text.</p>
+        <ol class="transcript"><li><span>0s</span><p><b>One mug. Two prices.</b> Same product code. Which price belongs in the shop? <i>A mug has two price tags.</i></p></li>
+    <li><span>3.5s</span><p><b>Keep both rows.</b> The product codes match. The prices do not. <i>Rows 2 and 3 show SKU 00107 at $18 and $16.</i></p></li>
+    <li><span>7.5s</span><p><b>Check the details.</b> Compare the variant, pack size and sale dates with the shop. <i>The mug is ink and holds 12 oz.</i></p></li>
+    <li><span>11.5s</span><p><b>An exact repeat?</b> All fields match. Confirm it is one item before removing a row. <i>Rows 5 and 6 both show BK-40, Pine, $14.</i></p></li>
+    <li><span>15.5s</span><p><b>Test your CSV.</b> Try the eight-row example first. Your file stays in your browser. <i>Five of eight rows need review.</i></p></li></ol>
+        <p>okiedoke.design/guides</p>
+      </details>
+      <p class="related">Need help with a larger cleanup? <a class="textlink" href="/express/data-cleanup/">Compare file cleanup options <span class="arrow" aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+  <section class="take wrap tinted" aria-labelledby="save">
+    <div><h2 id="save">Keep a copy</h2><p>Product import checklist · One printable page</p>
+      <a href="/guides/media/sku.pdf" class="textlink" download>Download PDF <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="send"><label for="share">Share the public guide</label>
+      <div class="copier"><input type="url" value="https://okiedoke.design/guides/duplicate-sku-prices/" id="share" readonly spellcheck="false"><button type="button" hidden class="button ink" id="copy">Copy link</button></div>
+      <p id="copied" class="small" role="status">Just the public link. No files or personal details.</p>
+    </div>
+  </section>
+</article>
+<nav class="below wrap" aria-label="More guides"><a href="/guides/">← All five guides</a><a class="textlink" href="/guides/six-month-website-cost/">Next · The $1,094 website <span class="arrow" aria-hidden="true">→</span></a></nav>
+</main>
+<footer class="foot"><a class="mark" href="/"><img src="/logo.svg" width="40" height="40" alt="">Okiedoke</a><span>Okiedoke Studios · New Jersey, USA</span>
+<nav class="links" aria-label="Footer"><a href="/guides/">Video guides</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="mailto:hello@okiedoke.design">Contact</a></nav></footer>
+</body>
+</html>

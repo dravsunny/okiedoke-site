@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns:video="http://www.google.com/schemas/sitemap-video/1.1" xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://okiedoke.design/</loc></url>
   <url><loc>https://okiedoke.design/express/</loc></url>
   <url><loc>https://okiedoke.design/express/excel/</loc></url>
@@ -10,4 +10,55 @@
   <url><loc>https://okiedoke.design/lead-catcher/</loc></url>
   <url><loc>https://okiedoke.design/terms.html</loc></url>
   <url><loc>https://okiedoke.design/privacy.html</loc></url>
+  <url><loc>https://okiedoke.design/guides/</loc></url>
+  <url>
+    <loc>https://okiedoke.design/guides/duplicate-sku-prices/</loc>
+    <video:video>
+      <video:thumbnail_loc>https://okiedoke.design/guides/media/sku-poster.jpg</video:thumbnail_loc>
+      <video:title>How to check duplicate SKUs and conflicting prices</video:title>
+      <video:description>Compare duplicate SKUs, spot a price conflict and separate exact repeats from variants in a sample CSV. Try the free checker in your browser.</video:description>
+      <video:content_loc>https://okiedoke.design/guides/media/sku.mp4</video:content_loc>
+      <video:duration>20</video:duration>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://okiedoke.design/guides/six-month-website-cost/</loc>
+    <video:video>
+      <video:thumbnail_loc>https://okiedoke.design/guides/media/cost-poster.jpg</video:thumbnail_loc>
+      <video:title>What a $500 website costs over six months</video:title>
+      <video:description>See the deposit, setup balance and six months of Basic Care in a US website quote. Compare the minimum commitment with the free estimator.</video:description>
+      <video:content_loc>https://okiedoke.design/guides/media/cost.mp4</video:content_loc>
+      <video:duration>20</video:duration>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://okiedoke.design/guides/roofing-quote-follow-up/</loc>
+    <video:video>
+      <video:thumbnail_loc>https://okiedoke.design/guides/media/roof-poster.jpg</video:thumbnail_loc>
+      <video:title>How to stop a roofing follow-up after a callback</video:title>
+      <video:description>See what happens after a roofing quote request and how marking it contacted stops a two-day follow-up. Try both paths in the free demo.</video:description>
+      <video:content_loc>https://okiedoke.design/guides/media/roof.mp4</video:content_loc>
+      <video:duration>20</video:duration>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://okiedoke.design/guides/grocery-backup/</loc>
+    <video:video>
+      <video:thumbnail_loc>https://okiedoke.design/guides/media/care-poster.jpg</video:thumbnail_loc>
+      <video:title>What to do when both grocery helpers decline</video:title>
+      <video:description>Practice a grocery pickup with two adult helpers. See what to do when both decline and try a fictional family handoff without sharing personal details.</video:description>
+      <video:content_loc>https://okiedoke.design/guides/media/care.mp4</video:content_loc>
+      <video:duration>20</video:duration>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://okiedoke.design/guides/guess-the-genre/</loc>
+    <video:video>
+      <video:thumbnail_loc>https://okiedoke.design/guides/media/game-poster.jpg</video:thumbnail_loc>
+      <video:title>Can you guess the movie genre from one sock?</video:title>
+      <video:description>Play a quick adult genre guessing game about a missing sock, then try a different scene for free. The solo sample needs no sign-up or filming.</video:description>
+      <video:content_loc>https://okiedoke.design/guides/media/game.mp4</video:content_loc>
+      <video:duration>18</video:duration>
+    </video:video>
+  </url>
 </urlset>
