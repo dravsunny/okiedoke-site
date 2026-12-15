@@ -4,6 +4,7 @@
   if (!api) return;
   const byId=id=>document.getElementById(id);
   const [sku,price,workspace,source,file,merge,all]=['sku','price','workspace','source','file','merge','all'].map(byId);
+  const question=byId('question'), frequency=byId('frequency');
   let data=null, result=null, generation=0, demo=false;
   const fmt=n=>n.toLocaleString('en-US');
   function clear() {
@@ -19,6 +20,7 @@
     price.replaceChildren();
     byId('findings').replaceChildren();
     byId('worked').open=false;
+    resetQuestion();
     workspace.hidden=byId('detail').hidden=true;
     merge.checked=false;
     all.value='';
@@ -37,33 +39,55 @@
     link.remove();
     setTimeout(()=>URL.revokeObjectURL(link.href),5000);
   }
+  function resetQuestion() {
+    question.hidden=true;
+    question.open=false;
+    frequency.selectedIndex=0;
+    byId('preview').textContent='';
+    byId('draft').href='mailto:hello@okiedoke.design';
+  }
+  function preview() {
+    const note=result&&!demo?api.question(result,merge.checked?all.valueAsNumber:null,frequency.selectedIndex):'';
+    if (!note) return resetQuestion();
+    question.hidden=false;
+    byId('preview').textContent=note;
+    byId('draft').href='mailto:hello@okiedoke.design?subject=Catalog%20batch%20question&body='+encodeURIComponent(note);
+  }
   function recommend() {
     if (!result) return;
     byId('allLabel').hidden=!merge.checked;
     all.min=result.total+1;
-    const n=merge.checked?all.valueAsNumber:result.total;
+    const route=api.route(result,merge.checked?all.valueAsNumber:null);
     const info=byId('scope'), next=byId('package');
     next.href='/express/data-cleanup/#packages';
     next.textContent='Compare all packages';
-    byId('brief').hidden=demo || (merge.checked && (!Number.isSafeInteger(n)||n<result.total+1||n>10000));
-    byId('advice').textContent=demo?'Example only. Check your own file to make a brief.':
-      result.count?'You can fix these yourself with the report. For duplicate removal and formatting, specify which rows to keep. We can flag missing information, but only you can supply the facts.':
-        'No follow-up is needed for these checks. If you have a separate formatting or merge task, compare the options below.';
-    if (merge.checked && (!Number.isSafeInteger(n)||n<result.total+1)) {
+    next.hidden=route==='invalid'||route==='larger';
+    all.setAttribute('aria-invalid',String(route==='invalid'));
+    byId('brief').hidden=byId('brief-note').hidden=demo||!['standard','premium'].includes(route);
+    preview();
+    const self=route==='source'||route==='clear';
+    byId('help-title').textContent=merge.checked?'Merging more files?':
+      route==='source'?'Check the source first':route==='clear'?'Keep your report':'Want us to clean the file?';
+    byId('advice').textContent=merge.checked?'Count every sheet you want to combine. Only the current file has been checked.':
+      demo?'In the sample job, 8 rows became 7. One confirmed repeat was removed. The store still has 3 rows to review.':
+      route==='source'?'Use the free report to confirm codes, variants and prices with your supplier. Paid cleanup can’t supply missing facts or decide which price is right.':
+      route==='clear'?'No follow-up is needed for the selected checks. Review store requirements before importing.':
+      'Use the report to fix these rows yourself, or tell us which repeats to remove and how to format the file. You choose the prices. We return a spreadsheet or CSV and a change log.';
+    if (route==='invalid') {
       info.textContent='Include this file plus the rows from the other files. Enter at least '+fmt(result.total+1)+' rows.';
       return;
     }
-    if (n>10000) {
+    if (route==='larger') {
       info.textContent='Over 10,000 rows. Please check scope before paying.';
-      next.href='mailto:hello@okiedoke.design?subject=Catalog%20cleanup%20scope';
-      next.textContent='Ask about scope by email';
+      if (demo) info.textContent+=' Check your own file to prepare a question.';
       return;
     }
-    if (!result.count && !merge.checked) {
-      info.textContent='Keep your report for the next export.';
+    if (self) {
+      info.textContent=route==='clear'?'Keep your report for the next export.':'You can review these flags for free.';
+      next.textContent='Compare options for separate formatting work';
       return;
     }
-    const premium=merge.checked || n>3000;
+    const premium=route==='premium';
     info.textContent=(premium?'Premium · $120 USD · 4 days':'Standard · $60 USD · 3 days')+' after we receive everything. '+(merge.checked?'Includes merging and a summary.':premium?'Includes a summary.':'For one file and one sheet.');
     next.textContent='Review '+(premium?'Premium':'Standard')+' details →';
     next.href='/express/data-cleanup/#data-'+(premium?'premium':'standard');
@@ -74,6 +98,7 @@
   }
   function update() {
     result=null;
+    resetQuestion();
     byId('detail').hidden=true;
     const list=byId('findings'), status=byId('status');
     list.replaceChildren();
@@ -147,6 +172,10 @@
   for (const col of [sku,price]) col.addEventListener('change',update);
   merge.addEventListener('change',recommend);
   all.addEventListener('input',recommend);
+  frequency.addEventListener('change',preview);
+  byId('note').addEventListener('click',()=>{
+    if (!question.hidden && result && !demo) save('catalog-question.txt',byId('preview').textContent);
+  });
   byId('save').addEventListener('click',()=>{if (result) save((demo?'example-':'')+'catalog-review.txt',api.report(result));});
   byId('exampleDownload').addEventListener('click',()=>save('okiedoke-example.csv',api.sample,'text/csv'));
   byId('brief').addEventListener('click',()=>{if (result&&!demo) save('catalog-brief.txt',api.brief(result,merge.checked?all.valueAsNumber:null));});

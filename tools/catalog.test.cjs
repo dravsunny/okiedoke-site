@@ -5,6 +5,52 @@ const fs=require('node:fs'), path=require('node:path');
 const e=require('../assets/catalog-engine.js');
 const check=(text,sku=0,price=1)=>e.inspect(e.parse(text),sku,price);
 const flags=result=>Object.fromEntries(result.results.map(x=>[x.code,x.refs]));
+test('store decisions alone never recommend purchasing a cleanup',()=>{
+  for (const csv of ['A,18\nA,16','A,','A,?','A,0',',1','a,1\nA,2','A,1,red\nA,1,blue','1e8,2']) {
+    const r=check((csv.includes('red')?'SKU,Price,Color\n':'SKU,Price\n')+csv);
+    assert.equal(e.route(r),'source',csv);
+    assert.equal(e.question(r,null,0),'');
+  }
+  const clear=check('SKU,Price\nA,18\nB,16');
+  assert.equal(e.route(clear),'clear');
+  assert.equal(e.question(clear,null,0),'');
+  assert.equal(e.route(clear,3),'premium');
+  assert.equal(e.route(check('SKU,Price\n A,18')),'standard');
+});
+test('one file, requested merges and unsupported totals route independently',()=>{
+  const late=check('SKU,Price\n'+Array.from({length:9998},(_,i)=>'SKU'+i+',').join('\n')+'\nlast,2\nlast,2');
+  assert.equal(e.route(late),'premium');
+  assert.deepEqual(flags(late).duplicate,[10000,10001]);
+  const repeat=check('SKU,Price\nA,2\nA,2');
+  for (const [size,tier] of [[2,'standard'],[3000,'standard'],[3001,'premium'],[10000,'premium']]) {
+    assert.equal(e.route({...repeat,total:size}),tier);
+  }
+  for (const n of [NaN,0,1,2,-1,2.5,Infinity,Number.MAX_SAFE_INTEGER+1]) {
+    assert.equal(e.route(repeat,n),'invalid');
+    assert.equal(e.question(repeat,n,1),'');
+  }
+  for (const n of [3,3000,10000]) assert.equal(e.route(repeat,n),'premium');
+  assert.equal(e.route(repeat,10001),'larger');
+  assert.match(e.question(repeat,10001,3),/more than 10,000/);
+  assert.doesNotMatch(e.question(repeat,10001,3),/Standard|Premium|data-premium/);
+});
+test('opt-in batch questions expose counts and fixed choices only',()=>{
+  const raw='private_role,private_price\n=private_product,3999\n=private_product,3999';
+  const r=check(raw);
+  for (const [frequency,phrase] of [[0,'one-time'],[1,'weekly'],[2,'monthly'],[3,'as needed']]) {
+    const one=e.question(r,null,frequency), many=e.question(r,3200,frequency);
+    for (const note of [one,many]) {
+      assert.equal(note.includes(phrase),true);
+      assert.match(note,/flagged 2 of 2/);
+      assert.doesNotMatch(note,/private|3999|=private|Records 2|Express order/);
+    }
+    assert.match(one,/Standard.*\r\n[\s\S]+#data-standard$/);
+    assert.match(many,/Premium.*\r\n.*3,200[\s\S]+#data-premium$/);
+  }
+  assert.equal(e.question(r,null,'private'),'');
+  assert.equal(e.question(r,null,4),'');
+  assert.doesNotMatch(e.question(r,1234567891,2),/1234567891|1,234,567,891/);
+});
 test('eight-row fixture counts rows, not total flags',()=>{
   const r=check(e.sample,0,3);
   assert.deepEqual([r.total,r.count],[8,5]);

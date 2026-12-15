@@ -40,6 +40,17 @@ li::marker{color:var(--green)}
 .example.slides{background-color:#dfbda5}
 .example.copy{background-color:#f1ce8b}
 .example.data{background-color:#a6c8c5}
+.data .art td:last-child,.data .art th:last-child{text-align:left}
+.sample-files{display:flex;align-items:center;flex-wrap:wrap;gap:0 24px;margin-top:8px}
+.batch-info{width:100%;font-size:16px;color:var(--soft);margin-bottom:18px}
+.batch-info>p:first-child{color:var(--ink);margin-bottom:14px}
+.batch-info details{margin-bottom:14px;line-height:1.45}
+.batch-info summary{color:var(--green);padding-block:12px;gap:10px}
+.batch-info details p{padding:0}
+.batch-info details .sample-files{margin:2px 0 12px}
+.batch-info details>a{margin-bottom:10px}
+/* A fresh viewer has not chosen a task yet. Highlight the actual jump target. */
+.pk:has(.batch-info) .card.suggested:not(:target){outline:none}
 .sheet{width:100%;max-width:540px;background:var(--white);padding:clamp(24px,2.6vw,44px);border-radius:4px;box-shadow:10px 12px 0 #132e2833,0 2px 6px #132e281f;transform:rotate(1.5deg)}
 .sheet:before{content:"";position:absolute;width:100px;height:30px;background:#faefc5cf;border:1px solid #ddc9a2;left:calc(50% - 50px);top:-17px;transform:rotate(-5deg)}
 .brief{color:var(--soft);font-size:clamp(16px,1.3vw,20px)}

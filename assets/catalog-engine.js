@@ -191,13 +191,43 @@
     if (!r.count) lines.push('No flags in the selected checks. Verify variants, currency and platform requirements separately.','');
     return lines.concat('https://okiedoke.design/express/catalog-checker/').join('\r\n');
   }
+  // A price dispute, absent identifier or variant needs a store decision.
+  // Only a possible formatting task, repeat or requested merge suggests a tier.
+  function route(r,combined=null) {
+    if (combined!==null) {
+      if (!Number.isSafeInteger(combined) || combined<=r.total) return 'invalid';
+      return combined>10000?'larger':'premium';
+    }
+    if (!r.count) return 'clear';
+    if (!r.results.some(x=>x.code==='duplicate'||x.code==='spaces')) return 'source';
+    return r.total>3000?'premium':'standard';
+  }
+  // Build a preview using counts and a fixed vocabulary. Never use a file name,
+  // column name, value or individual record number in a pre-purchase question.
+  function question(r,combined,frequency) {
+    const tier=route(r,combined);
+    if (!['standard','premium','larger'].includes(tier)) return '';
+    if (!Number.isInteger(frequency)) return '';
+    const cadence=['This is a one-time job.','I get a new batch weekly.','I get a new batch monthly.','Batches arrive as needed.'][frequency];
+    if (!cadence) return '';
+    const scope=combined===null?'I need one sheet in one file cleaned up.':
+      'I need to clean and merge '+(tier==='larger'?'more than 10,000':combined.toLocaleString('en-US'))+' rows across files or sheets.';
+    const ask=tier==='larger'?'Is a batch this size possible?':
+      'Would '+(tier==='standard'?'Standard':'Premium')+' cover this batch?';
+    return [
+      'I used the Okiedoke catalog checker. '+ask,
+      scope+' '+cadence,
+      'The checker flagged '+r.count+' of '+r.total+' data '+(r.total===1?'row':'rows')+' in the file I checked.',
+      'https://okiedoke.design/express/data-cleanup/#'+(tier==='larger'?'packages':'data-'+tier)
+    ].join('\r\n');
+  }
   function brief(r,combinedCount) {
     return [
       'OKIEDOKE EXPRESS   /   CATALOG CLEANUP',
       'Prepare before ordering. After payment, paste the completed instructions into the order email and attach your source files.',
       'Keep the original Express order subject and send from your checkout email. No sensitive information or account access.',
       '', 'Source: Okiedoke catalog checker. This file: '+r.total+' data rows, '+r.count+' flagged.',
-      combinedCount?'I have multiple files. Total rows across all files: '+combinedCount:'One file. Total rows including any other sheets: ____',
+      combinedCount?'I have multiple files or sheets. Total data rows across all files: '+combinedCount:'One file. Total rows including any other sheets: ____',
       'What I want changed: ____',
       'Which column or combination of columns identifies the same item: ____',
       'Which exact repeats should be removed, if any: ____',
@@ -210,7 +240,7 @@
       ...r.results.map(x=>x.title+' · '+x.refs.length+' records')
     ].join('\r\n');
   }
-  const api=Object.freeze({sample,limit,parse,columns,inspect,report,brief});
+  const api=Object.freeze({sample,limit,parse,columns,inspect,report,brief,route,question});
   if (typeof module!=='undefined' && module.exports) module.exports=api;
   else window.CatalogCheck=api;
 })();

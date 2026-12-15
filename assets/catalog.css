@@ -37,6 +37,12 @@
 #workspace label.merge{display:flex;align-items:center;gap:10px;margin-top:20px;cursor:pointer}
 #merge{accent-color:var(--green);height:20px;width:20px;flex-shrink:0}
 #scope{font-weight:600;color:var(--green)}
+.help .actions{margin-top:12px;gap:4px 22px}
+.help .actions+.small{margin-top:6px}
+#question{margin-top:22px}
+#question #preview{margin-top:16px;padding:16px 18px;background:var(--paper);border-left:3px solid var(--green);font-size:16px;white-space:pre-line;overflow-wrap:anywhere}
+#question #frequency{max-width:22rem}
+#question .small{overflow-wrap:anywhere}
 #guide h3:not(:first-child){margin-top:30px}
 #guide h3+p{max-width:58ch}
 #limits-guide .textlink{margin-top:10px}

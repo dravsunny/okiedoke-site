@@ -17,8 +17,8 @@
 <link rel="preload" href="/assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/studio.css">
 <link rel="stylesheet" href="/assets/catalog.css">
-<script defer src="/assets/catalog-engine.js"></script>
-<script defer src="/assets/catalog.js"></script>
+<script defer src="/assets/catalog-engine.js?v=batch1"></script>
+<script defer src="/assets/catalog.js?v=batch1"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -99,7 +99,7 @@
           <button type="button" class="button ink" id="save" aria-describedby="report-info">Download free report</button>
           <a class="textlink" href="#help">Cleanup options</a>
         </div>
-        <p class="small" id="report-info">The report lists counts, record numbers and guidance. It leaves out product values and the file name.</p>
+        <p class="small" id="report-info">Save the report before leaving this page. It includes counts, record numbers and guidance. Product values and the file name stay out.</p>
         <p class="small">Record 1 is the header. A line break inside quotes stays in the same record.</p>
         <div id="findings"></div>
         <p class="small" id="limits"></p>
@@ -108,17 +108,26 @@
           <button type="button" id="exampleDownload" class="textlink" hidden>Save the example CSV</button>
         </div>
         <details id="worked" hidden><summary>See the finished example and change log</summary>
-          <p>In this fictional brief the store confirmed one duplicate notebook row, asked us to retain both mug prices and wanted blanks left for review. We kept the original SKU digits. Import the SKU column as text in your spreadsheet.</p>
+          <p>In this fictional job the store approved removing one repeated notebook row. We kept both mug prices and the blank pencil price for the store to review. Import the SKU column as text to keep the leading zeros.</p>
           <div class="actions"><a class="textlink" href="stock-clean.csv" download>Cleaned example (.csv)</a><a class="textlink" href="changes.txt" download>Changes (.txt)</a></div>
         </details>
         <div class="help" id="help" role="region" aria-labelledby="help-title" tabindex="-1">
-          <h3 id="help-title">Prefer a cleaned file?</h3>
+          <h3 id="help-title">What to do next</h3>
           <p id="advice"></p>
-          <label class="merge"><input type="checkbox" id="merge">I have additional files or sheets.</label>
-          <label id="allLabel" for="all" hidden>Total data rows across all files and sheets<input type="number" id="all" inputmode="numeric" min="1" step="1"></label>
+          <label class="merge"><input type="checkbox" id="merge" autocomplete="off">I want to merge additional files or sheets.</label>
+          <label id="allLabel" for="all" hidden>Total data rows across all files and sheets<input type="number" id="all" inputmode="numeric" min="1" step="1" autocomplete="off" aria-describedby="scope"></label>
           <p id="scope" role="status"></p>
-          <div class="actions"><a id="package" class="textlink" href="/express/data-cleanup/#packages">See cleanup options</a><button class="textlink" id="brief" type="button">Save brief (.txt)</button></div>
-          <p class="small">A brief is a worksheet. It doesn’t send data or order anything. After payment, paste your completed instructions into the order email.</p>
+          <div class="actions"><a id="package" class="textlink" href="/express/data-cleanup/#packages">See cleanup options</a><button class="textlink" id="brief" type="button" hidden>Save order worksheet (.txt)</button></div>
+          <p class="small" id="brief-note" hidden>Keep the worksheet for your instructions. Email it with your files only after checkout.</p>
+          <details id="question" hidden>
+            <summary>Check the fit before paying</summary>
+            <p>Use this note with your team or ask us about one batch. Each new batch is a separate purchase.</p>
+            <label for="frequency">How often do you get a file like this?</label>
+            <select id="frequency" autocomplete="off"><option>Just this once</option><option>Weekly</option><option>Monthly</option><option>As needed</option></select>
+            <p id="preview"></p>
+            <div class="actions"><a class="textlink" id="draft" href="mailto:hello@okiedoke.design">Open email draft</a><button class="textlink" id="note" type="button">Save note (.txt)</button></div>
+            <p class="small">Review the note before you send it to hello@okiedoke.design. Leave out attachments, store access and sensitive details.</p>
+          </details>
         </div>
       </div>
     </div>

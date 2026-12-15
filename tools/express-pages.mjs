@@ -1,4 +1,5 @@
-// Builds one static page per Okiedoke Express service, plus sitemap.xml.
+// Builds the Express store and one static page per service.
+// The shared sitemap also contains guides and video metadata. Leave it intact.
 // Prices, delivery times, inclusions and Stripe links come from express/index.html
 // (its LINKS and CATALOG), so the store stays the single source of truth.
 // Run from the site root after any change to the store: node tools/express-pages.mjs
@@ -17,6 +18,8 @@ const grab = (name, open, close) => {
 };
 const LINKS = grab("LINKS", "{", "}");
 const CATALOG = grab("CATALOG", "[", "]");
+const sampleFiles = `<div class="sample-files"><a class="textlink" href="/express/catalog-checker/stock-clean.csv" download>Sample CSV</a><a class="textlink" href="/express/catalog-checker/changes.txt" download>Change log (.txt)</a></div>`;
+const dataPrices = CATALOG.find(s => s.id === "data").pk.map(t => t[1]);
 const tiers = ["basic", "standard", "premium"];
 
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -50,9 +53,8 @@ const PAGES = {
     slug: "data-cleanup",
     short: "Data cleanup",
     title: "Data cleanup and PDF to Excel conversion at a fixed price",
-    description: "PDF tables converted to Excel or CSV from $25, with a log of every change. Larger packages also remove duplicates, make formatting consistent and merge files. Pay online, send your files, get them back by email.",
-
-    intro: "PDF tables turned into Excel, and on larger packages, duplicate rows removed and names and dates made consistent. You get a clean file and a list of every change we made.",
+    description: `Get a cleaned CSV or Excel file with a change log. Conversion starts at $${dataPrices[0]} USD. Duplicate removal and formatting start at $${dataPrices[1]}. See a sample catalog and compare packages.`,
+    intro: `Convert a PDF table from $${dataPrices[0]} USD, or have us remove confirmed duplicates and tidy a spreadsheet from $${dataPrices[1]}. You get the file and a record of what changed.`,
     asks: ["PDF tables to Excel or CSV", "Removing duplicate rows (Standard and Premium)", "One date format, consistent capitalization, trimmed spaces (Standard and Premium)", "Splitting or merging columns", "Merging several files into one (Premium)"],
     gets: ["A clean .xlsx file, or .csv if you prefer", "A list of each change and how many rows it affected: a Changes sheet, or Changes.txt with CSV", "A Check column flagging rows worth a second look. We never invent or fill in missing data.", "Premium: a summary sheet with row counts before and after"],
     send: ["Your files (.xlsx, .csv or .pdf). Only PDFs with selectable text can be converted.", "What clean means for you, such as the date format and which column identifies a duplicate", "Excel or CSV for the result"],
@@ -105,14 +107,17 @@ const samples = {
     <div class="bar"><span>Sun</span><i></i><b>18</b></div></div>`,
   },
   data: {
-    title: "Get tidy data from PDFs or spreadsheets",
-    brief: "Convert our stock list. Keep the zeros in the item codes and remove exact duplicates.",
-    name: "Studio inventory",
+    title: "Clean up a CSV or convert a PDF",
+    brief: "Drop the extra notebook row. Leave both mug prices for me to check.",
+    name: "Supplier catalog",
     tier: 1,
-    preview: `<table><caption>3 input rows · 2 unique items</caption>
-    <thead><tr><th>Item code</th><th>Product</th><th>Stock</th></tr></thead>
-    <tbody><tr><td>0012</td><td>Mug</td><td>12</td></tr><tr><td>0024</td><td>Bowl</td><td>8</td></tr></tbody>
-    </table><p class="log">Changes · Removed one repeated row for 0012. Kept both codes as text.</p>`,
+    preview: `<table><caption>8 rows in · 7 returned</caption>
+    <thead><tr><th>SKU</th><th>Item</th><th>What changed</th></tr></thead>
+    <tbody><tr><td>BK-40</td><td>Notebook</td><td>Removed 1 repeat</td></tr>
+    <tr><td>00107</td><td>Mug</td><td>Kept $18 and $16</td></tr>
+    <tr><td>PN-04</td><td>Pencil</td><td>Flagged blank price</td></tr></tbody>
+    </table><p class="log">In the downloadable CSV, the Check column flags all three rows that need a price decision.</p>
+    ${sampleFiles}`,
   },
   copy: {
     title: "Product descriptions for your online shop",
@@ -176,7 +181,22 @@ ${extra}</body>
 </html>
 `;
 const catalogCheck = `<p class="check-promo"><a class="textlink" href="/express/catalog-checker/">Try the free product CSV checker <span aria-hidden="true">→</span></a><span>Spot repeated SKUs and conflicting prices in your browser. Your file stays on your device.</span></p>`;
-function packages(svc) {
+function batchInfo(index) {
+  const jobs = [
+    "Conversion only. PDFs need selectable text. Choose Standard for duplicate removal.",
+    "One file, one sheet. You confirm the repeats and prices. We return Excel or CSV with a change log.",
+    "Includes cleanup and a change log. Tell us how to join your files and which values to keep."
+  ];
+  return `<div class="batch-info">
+        <p>${jobs[index]}</p>
+        <details><summary>${index ? 'Sample and file requirements' : 'File requirements'}</summary>
+          ${index ? '<p>In our Standard example, we removed one confirmed repeat from eight rows. We flagged three of the seven remaining rows for price review.</p>' + sampleFiles : ''}<p>Use Excel, CSV or a PDF with selectable text. We use AI and automated quality checks. <a href="/terms.html#express">Express terms</a></p>
+          <a class="textlink" href="#prepare">See what to send ↓</a>
+        </details>
+        <p class="small">Email up to 20 MB after payment. No sensitive data. Delivery time starts once we have your files and instructions.</p>
+      </div>`;
+}
+function packages(svc, detailed=false) {
   return svc.pk.map(([name, price, days, items], i) => {
     const key = `${svc.id}-${tiers[i]}`;
     const link = LINKS[key];
@@ -184,7 +204,7 @@ function packages(svc) {
     return `<article class="card" id="${key}">
       <h3>${esc(name)}</h3>
       <p class="price">$${price} <span>USD · ${esc(days)}</span></p>
-      ${list(items)}
+      ${list(items)}${detailed && svc.id==='data' ? '\n      '+batchInfo(i) : ''}
       <a class="btn order" href="${esc(link)}" aria-label="Order ${esc(name)}, ${esc(PAGES[svc.id].short)}, $${price} USD on Stripe">Order ${esc(name)}</a>
     </article>`;
   }).join("\n");
@@ -238,7 +258,7 @@ for (const svc of CATALOG) {
     <p class="label"><a href="/express/">Express</a> / ${esc(p.short)}</p>
     <h1>${esc(samples[svc.id].title)}</h1>
     <p>${esc(p.intro)}</p>
-    <div class="actions"><a class="button" href="#packages">From $${svc.pk[0][1]} USD <span class="arrow" aria-hidden="true">↓</span></a><a class="textlink match" href="#match" hidden>Find my package</a></div>
+    <div class="actions"><a class="button" href="#packages">${svc.id==='data'?'Compare packages':'From $'+svc.pk[0][1]+' USD'} <span class="arrow" aria-hidden="true">↓</span></a><a class="textlink match" href="#match" hidden>Find my package</a></div>
     <p class="small">From ${esc(svc.pk[0][2])} after we receive your files and instructions. At least one revision included.</p>
   </div>
   ${sample(svc)}
@@ -247,10 +267,10 @@ ${['data','copy'].includes(svc.id) ? catalogCheck+'\n' : ''}${finder(svc)}
 <section class="band tinted" id="packages">
   <div class="section-top"><h2>Packages</h2><p>One payment through Stripe. The clock starts when we have your files and instructions.</p></div>
   ${exclude}
-  <div class="pk">${packages(svc)}</div>
+  <div class="pk">${packages(svc,true)}</div>
   ${rules}
 </section>
-<section class="band split prepare">
+<section class="band split prepare"${svc.id==='data'?' id="prepare"':''}>
   <div><h2>Before you order</h2><p>You can prepare the brief now. Email your materials only after checkout using your order code.</p>
   ${prompt(svc,p)}</div>
   <div><h3>What we can do</h3>${list(p.asks)}<h3>What you get</h3>${list(p.gets)}</div>
@@ -318,6 +338,8 @@ ${raw}
 fs.writeFileSync(path.join(root, "express/index.html"),index);
 
 const pages = [`${BASE}/`, `${BASE}/express/`, ...written, `${BASE}/express/catalog-checker/`, `${BASE}/lead-catcher/`, `${BASE}/terms.html`, `${BASE}/privacy.html`];
-fs.writeFileSync(path.join(root, "sitemap.xml"),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(u => `  <url><loc>${u}</loc></url>`).join("\n")}\n</urlset>\n`);
-console.log(`Wrote ${written.length} service pages and sitemap.xml (${pages.length} URLs)`);
+const sitemap = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8");
+for (const url of pages) {
+  if (!sitemap.includes(`<loc>${url}</loc>`)) throw new Error(`Add ${url} to the shared sitemap`);
+}
+console.log(`Wrote the store and ${written.length} service pages. Verified ${pages.length} sitemap entries.`);

@@ -1,4 +1,9 @@
 .mast{position:relative;z-index:4}
+.catalog-shortcut{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 14px;min-height:46px;padding:8px 10px;text-decoration:none;color:var(--ink);background:#daeade;border-bottom:1px solid #aecfbc;font-size:16px}
+.catalog-shortcut strong{font-weight:600;color:#15523e;text-decoration:underline;text-underline-offset:4px}
+.catalog-shortcut:hover strong{text-decoration-thickness:2px}
+.catalog-shortcut:focus-visible{outline-offset:-4px}
+@media(max-width:400px){.catalog-shortcut{font-size:14px;column-gap:8px}}
 #menu-toggle{padding:8px 4px;background:none;border:0;min-height:44px;font-weight:600}
 .express-strip .rowlink{border:0;padding-block:36px;grid-template-columns:1fr 1fr auto}
 .express-strip .label{margin-bottom:8px}
@@ -36,3 +41,4 @@
 }
 @media(max-width:530px){#options{grid-template-columns:1fr}.estimate dd{font-size:16px}.estimate .total dd{font-size:18px}}
 @media(max-width:380px){.mast .mark{font-size:21px}.mast .button{padding-inline:10px;font-size:14px}.mast .mark img{width:28px;height:28px}.mast{gap:6px}}
+@media(max-width:350px){.mast.wrap{padding-inline:12px}.mast .mark{font-size:20px}.mast .button{padding-inline:8px}}
