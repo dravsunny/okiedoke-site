@@ -24,6 +24,10 @@
 #workspace label,#paste label{display:block;font-weight:600;margin:14px 0 6px}
 #workspace select,#all,textarea{display:block;max-width:100%;width:100%;padding:10px 12px;min-height:48px;background:var(--white);border:1px solid var(--soft);border-radius:5px}
 #workspace aside .small,#limits,#all,#scope{margin-top:16px}
+.sample-link{border-top:1px solid var(--rule);padding-top:10px;margin-top:18px}
+#workspace .sample-link .small{margin-top:4px}
+#example-feedback:not(:empty){font-weight:600;color:var(--green)}
+#example-link{display:block;font-size:14px;overflow-wrap:anywhere;user-select:all;margin-top:8px}
 #workspace #status{font:500 clamp(24px,2.3vw,34px)/1.2 var(--headline);margin-bottom:18px}
 .report-actions{margin:0 0 12px;gap:8px 24px}
 #report-info{margin-bottom:8px}

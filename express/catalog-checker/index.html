@@ -12,13 +12,18 @@
 <meta property="og:description" content="Spot conflicting prices and duplicate SKUs. See exactly which records need a second look. No account or upload.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://okiedoke.design/express/catalog-checker/">
+<meta property="og:image" content="https://okiedoke.design/assets/catalog-checker.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="One mug with the same SKU priced at $18 and $16. Try the free CSV checker.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/studio.css">
-<link rel="stylesheet" href="/assets/catalog.css">
+<link rel="stylesheet" href="/assets/catalog.css?v=example1">
 <script defer src="/assets/catalog-engine.js?v=files2"></script>
-<script defer src="/assets/catalog.js?v=files2"></script>
+<script defer src="/assets/catalog.js?v=example1"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -82,7 +87,7 @@
   </div>
 </section>
 <section class="band" id="workspace" aria-labelledby="file-heading" hidden>
-  <div class="section-top"><h2 tabindex="-1" id="file-heading">Check results</h2><button type="button" class="textlink" id="reset">Start over</button></div>
+  <div class="section-top" id="example"><h2 tabindex="-1" id="file-heading">Check results</h2><button type="button" class="textlink" id="reset">Start over</button></div>
   <div class="workspace">
     <aside>
       <p id="sourceLabel" class="label"></p>
@@ -91,6 +96,12 @@
       <label for="price">Price in a single currency</label>
       <select id="price"></select>
       <p class="small">Change a column to update the results.</p>
+      <div class="sample-link">
+        <button type="button" class="textlink" id="copy-example" aria-describedby="share-note">Copy example link</button>
+        <p class="small" id="share-note">Opens the same eight fictional rows for everyone. Your file and results stay private.</p>
+        <p class="small" role="status" id="example-feedback"></p>
+        <code id="example-link" hidden></code>
+      </div>
     </aside>
     <div class="results">
       <p id="status" role="status"></p>

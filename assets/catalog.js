@@ -5,12 +5,17 @@
   const byId=id=>document.getElementById(id);
   const [sku,price,workspace,source,file,merge,all]=['sku','price','workspace','source','file','merge','all'].map(byId);
   const question=byId('question'), frequency=byId('frequency');
+  const feedback=byId('example-feedback'), fallback=byId('example-link');
+  // Always share the public fixture, never the current URL, columns or report.
+  const exampleURL='https://okiedoke.design/express/catalog-checker/#example';
   let data=null, result=null, generation=0, demo=false;
   const fmt=n=>n.toLocaleString('en-US');
   function clear() {
     generation++;
     result=data=null;
     demo=false;
+    feedback.textContent='';
+    fallback.hidden=true;
     byId('contact').hidden=true;
     for (const id of ['status','scope','advice','limits','sourceLabel']) byId(id).textContent='';
     byId('error').textContent='';
@@ -146,6 +151,7 @@
     try {data=api.parse(text,filename);}
     catch(e){warn(e.message);return false;}
     demo=isSample;
+    byId('reset').textContent=demo?'Check your own CSV':'Start over';
     source.value='';
     byId('sourceLabel').textContent=(demo?'Example':'Your file')+' · '+fmt(data.rows.length)+' data '+(data.rows.length===1?'row':'rows');
     byId('exampleDownload').hidden=byId('worked').hidden=!demo;
@@ -175,7 +181,22 @@
       if (request===generation) open(text,false,f.name);
     } catch {if (request===generation) warn('Could not read this file as UTF-8. Export a new UTF-8 CSV and try again.');}
   });
-  byId('sample').addEventListener('click',()=>{clear();open(api.sample,true);});
+  function showSample() {clear();open(api.sample,true);}
+  byId('sample').addEventListener('click',showSample);
+  byId('copy-example').addEventListener('click',async()=>{
+    const request=generation;
+    fallback.hidden=true;
+    feedback.textContent='';
+    try {
+      await navigator.clipboard.writeText(exampleURL);
+      if(request===generation) feedback.textContent='Example link copied.';
+    } catch {
+      if(request!==generation) return;
+      fallback.textContent=exampleURL;
+      fallback.hidden=false;
+      feedback.textContent='Select and copy the example link below.';
+    }
+  });
   byId('read').addEventListener('click',()=>{
     const text=source.value;
     clear();
@@ -193,4 +214,6 @@
   byId('exampleDownload').addEventListener('click',()=>save('okiedoke-example.csv',api.sample,'text/csv'));
   byId('brief').addEventListener('click',()=>{if (result&&!demo) save('catalog-brief.txt',api.brief(result,merge.checked?all.valueAsNumber:null));});
   window.addEventListener('pagehide',clear);
+  // Only initialize on arrival. A later fragment change must not replace a working file.
+  if(location.hash==='#example') showSample();
 })();
