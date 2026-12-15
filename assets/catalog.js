@@ -68,6 +68,10 @@
     next.textContent='Review '+(premium?'Premium':'Standard')+' details →';
     next.href='/express/data-cleanup/#data-'+(premium?'premium':'standard');
   }
+  function recordList(refs) {
+    return (refs.length===1?'Record ':'Records ')+refs.slice(0,10).join(', ')+
+      (refs.length>10?' and '+fmt(refs.length-10)+' more in the report':'');
+  }
   function update() {
     result=null;
     byId('detail').hidden=true;
@@ -77,12 +81,21 @@
     catch (e) {status.textContent=e.message;return;}
     status.textContent=result.count?fmt(result.count)+' of '+fmt(result.total)+' '+(result.total===1?'row':'rows')+' to review':'No flags across '+fmt(result.total)+' '+(result.total===1?'row':'rows');
     for (const x of result.results) {
-      const block=document.createElement('div'), name=document.createElement('h3'), refs=document.createElement('p'), detail=document.createElement('p');
+      const block=document.createElement('div'), name=document.createElement('h3'), detail=document.createElement('p');
       name.textContent=x.title;
-      refs.className='refs';
-      refs.textContent=(x.refs.length===1?'Record ':'Records ')+x.refs.slice(0,10).join(', ')+(x.refs.length>10?' and '+fmt(x.refs.length-10)+' more in the report':'');
+      block.append(name);
+      const addRefs=text=>{
+        const refs=document.createElement('p');
+        refs.className='refs';
+        refs.textContent=text;
+        block.append(refs);
+      };
+      if (x.groups) {
+        x.groups.slice(0,3).forEach((refs,i)=>addRefs('Set '+(i+1)+': '+recordList(refs)));
+        if (x.groups.length>3) addRefs('See all '+fmt(x.groups.length)+' sets in the report.');
+      } else addRefs(recordList(x.refs));
       detail.textContent=x.detail;
-      block.append(name,refs,detail);
+      block.append(detail);
       list.append(block);
     }
     const skipped=result.results.filter(x=>['missing','price'].includes(x.code)).reduce((sum,x)=>sum+x.refs.length,0);

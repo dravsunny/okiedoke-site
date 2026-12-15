@@ -42,6 +42,42 @@ test('separate variants and prices from true identical records',()=>{
   assert.deepEqual(flags(r),{duplicate:[2,4],conflict:[2,3,4]});
   assert.equal(r.count,3);
 });
+test('separate interleaved matches and do not disclose any source values',()=>{
+  const r=check('SKU,Price\n=private_A,18\nprivate_B,6\nprivate_B,7\n=private_A,16\nprivate_C,2\nprivate_D,4\nprivate_D,4\nprivate_C,2');
+  assert.deepEqual(flags(r),{duplicate:[6,7,8,9],conflict:[2,3,4,5]});
+  assert.deepEqual(r.results.map(x=>x.groups),[[[6,9],[7,8]],[[2,5],[3,4]]]);
+  assert.equal(r.count,8);
+  const report=e.report(r);
+  assert.match(report,/Set 1: Records 2, 5\r\nSet 2: Records 3, 4/);
+  assert.match(report,/Set 1: Records 6, 9\r\nSet 2: Records 7, 8/);
+  assert.doesNotMatch(report,/private_|18|16|Records 2, 3, 4, 5/);
+  assert.doesNotMatch(e.brief(r,null),/private_|18|16/);
+});
+test('same code can have two distinct exact repeats and one price conflict',()=>{
+  const csv='sku,price,name\n01,1,"a\nb"\n01,2,c\n\n01,2,c\n01,1,"a\nb"\n01,,d\n01,1,"a\nb"\n1,3,e\n1,4,f\n1,bad,g';
+  const r=check(csv);
+  const groups=code=>r.results.find(x=>x.code===code).groups;
+  assert.deepEqual(groups('duplicate'),[[2,6,8],[3,5]]);
+  assert.deepEqual(groups('conflict'),[[2,3,5,6,8],[9,10]]);
+  assert.deepEqual(flags(r).missing,[7]);
+  assert.deepEqual(flags(r).price,[11]);
+  const skipped=check(csv,0,-1);
+  assert.deepEqual(skipped.results.find(x=>x.code==='duplicate').groups,groups('duplicate'));
+  assert.ok(!flags(skipped).conflict);
+  assert.doesNotMatch(e.report(check(e.sample,0,3)),/Set \d+:/);
+});
+test('all 5000 pairs are in the full report, ordered by first matching record',()=>{
+  const rows=Array.from({length:5000},(_,i)=>'id'+i+',1');
+  const r=check('SKU,Price\n'+rows.concat(rows.slice().reverse()).join('\n'));
+  const groups=r.results[0].groups;
+  assert.equal(groups.length,5000);
+  assert.deepEqual(groups[0],[2,10001]);
+  assert.deepEqual(groups.at(-1),[5001,5002]);
+  const output=e.report(r);
+  assert.equal(output.match(/Set \d+:/g).length,5000);
+  assert.match(output,/Set 5000: Records 5001, 5002/);
+  assert.doesNotMatch(output,/id\d+/);
+});
 test('do not silently coerce missing prices, currency or separators',()=>{
   const r=check('sku;price\nx;0\ny;00.00\nz;-4\na;5,000.00\nb;£6\nc;\nd;0,05\ne;1.234\nf;+5');
   assert.deepEqual(flags(r),{missing:[7],price:[4,9,10],zero:[2,3]});

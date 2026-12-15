@@ -135,24 +135,38 @@
     for (const keys of similar.values()) {
       if (keys.size>1) for (const key of keys) for (const item of group.get(key)) flag(item.n,'lookalike');
     }
+    // Keep matching record numbers together without exposing identifiers or prices.
+    const matches={duplicate:[], conflict:[]};
     for (const items of group.values()) {
       if (items.length<2) continue;
       const lines=new Map(), prices=new Set();
       for (const {n,cells,money} of items) {
         const key=JSON.stringify(cells);
-        if (lines.has(key)) {
-          flag(lines.get(key),'duplicate'); flag(n,'duplicate');
-        } else lines.set(key,n);
+        if (!lines.has(key)) lines.set(key,[]);
+        lines.get(key).push(n);
         if (money && !['price','missing'].includes(money)) prices.add(money);
       }
+      for (const refs of lines.values()) {
+        if (refs.length<2) continue;
+        matches.duplicate.push(refs);
+        for (const n of refs) flag(n,'duplicate');
+      }
+      const conflict=[];
       for (const {n,money} of items) {
-        if (prices.size>1 && prices.has(money)) flag(n,'conflict');
+        if (prices.size>1 && prices.has(money)) {
+          flag(n,'conflict');
+          conflict.push(n);
+        }
         else if (lines.size>1) flag(n,'shared');
       }
+      if (conflict.length) matches.conflict.push(conflict);
     }
     for (const [code,[title,detail]] of Object.entries(errors)) {
       const refs=table.rows.filter(r=>flagged.get(r.n)?.has(code)).map(r=>r.n);
-      if (refs.length) results.push({code,title,detail,refs});
+      if (!refs.length) continue;
+      const finding={code,title,detail,refs};
+      if (matches[code]?.length>1) finding.groups=matches[code].sort((a,b)=>a[0]-b[0]);
+      results.push(finding);
     }
     return {total:table.rows.length, empty:table.empty, count:flagged.size, checksPrice:price!==-1, results};
   }
@@ -168,7 +182,12 @@
     ];
     const excluded=r.results.filter(x=>x.code==='price'||x.code==='missing').reduce((sum,x)=>sum+x.refs.length,0);
     if (excluded) lines.push('Missing or unclear prices excluded from comparison: '+excluded+'.','');
-    for (const x of r.results) lines.push(x.title+' ('+x.refs.length+')','Records '+x.refs.join(', '),x.detail,'');
+    for (const x of r.results) {
+      lines.push(x.title+' ('+x.refs.length+')');
+      if (x.groups) x.groups.forEach((refs,i)=>lines.push('Set '+(i+1)+': Records '+refs.join(', ')));
+      else lines.push('Records '+x.refs.join(', '));
+      lines.push(x.detail,'');
+    }
     if (!r.count) lines.push('No flags in the selected checks. Verify variants, currency and platform requirements separately.','');
     return lines.concat('https://okiedoke.design/express/catalog-checker/').join('\r\n');
   }
