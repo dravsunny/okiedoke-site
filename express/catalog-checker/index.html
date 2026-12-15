@@ -82,7 +82,7 @@
   </div>
 </section>
 <section class="band" id="workspace" aria-labelledby="file-heading" hidden>
-  <div class="section-top"><h2 tabindex="-1" id="file-heading">Review your columns</h2><button type="button" class="textlink" id="reset">Clear and start over</button></div>
+  <div class="section-top"><h2 tabindex="-1" id="file-heading">Check results</h2><button type="button" class="textlink" id="reset">Start over</button></div>
   <div class="workspace">
     <aside>
       <p id="sourceLabel" class="label"></p>
@@ -90,22 +90,29 @@
       <select id="sku"></select>
       <label for="price">Price in a single currency</label>
       <select id="price"></select>
-      <p class="small">Results update when you switch columns. Record 1 is the header. A line break inside quotes stays in the same record.</p>
-      <button type="button" id="exampleDownload" class="textlink" hidden>Save the example CSV</button>
+      <p class="small">Change a column to update the results.</p>
     </aside>
     <div class="results">
       <p id="status" role="status"></p>
       <div id="detail" hidden>
+        <div class="actions report-actions">
+          <button type="button" class="button ink" id="save" aria-describedby="report-info">Download free report</button>
+          <a class="textlink" href="#help">Cleanup options</a>
+        </div>
+        <p class="small" id="report-info">The report lists counts, record numbers and guidance. It leaves out product values and the file name.</p>
+        <p class="small">Record 1 is the header. A line break inside quotes stays in the same record.</p>
         <div id="findings"></div>
         <p class="small" id="limits"></p>
-        <div class="actions"><button type="button" class="button ink" id="save">Download free report</button><a class="textlink" href="#guide">How to fix these</a></div>
-        <p class="small">The text report contains counts, record numbers and guidance. No product values or file name.</p>
+        <div class="actions">
+          <a class="textlink" href="#guide">How to fix these</a>
+          <button type="button" id="exampleDownload" class="textlink" hidden>Save the example CSV</button>
+        </div>
         <details id="worked" hidden><summary>See the finished example and change log</summary>
           <p>In this fictional brief the store confirmed one duplicate notebook row, asked us to retain both mug prices and wanted blanks left for review. We kept the original SKU digits. Import the SKU column as text in your spreadsheet.</p>
           <div class="actions"><a class="textlink" href="stock-clean.csv" download>Cleaned example (.csv)</a><a class="textlink" href="changes.txt" download>Changes (.txt)</a></div>
         </details>
-        <div class="help" id="help">
-          <h3>Prefer a cleaned file?</h3>
+        <div class="help" id="help" role="region" aria-labelledby="help-title" tabindex="-1">
+          <h3 id="help-title">Prefer a cleaned file?</h3>
           <p id="advice"></p>
           <label class="merge"><input type="checkbox" id="merge">I have additional files or sheets.</label>
           <label id="allLabel" for="all" hidden>Total data rows across all files and sheets<input type="number" id="all" inputmode="numeric" min="1" step="1"></label>
