@@ -35,7 +35,7 @@ test('one file, requested merges and unsupported totals route independently',()=
   assert.doesNotMatch(e.question(repeat,10001,3),/Standard|Premium|data-premium/);
 });
 test('opt-in batch questions expose counts and fixed choices only',()=>{
-  const raw='private_role,private_price\n=private_product,3999\n=private_product,3999';
+  const raw='private_role,private_price\nprivate_product,3999\nprivate_product,3999';
   const r=check(raw);
   for (const [frequency,phrase] of [[0,'one-time'],[1,'weekly'],[2,'monthly'],[3,'as needed']]) {
     const one=e.question(r,null,frequency), many=e.question(r,3200,frequency);
@@ -50,6 +50,64 @@ test('opt-in batch questions expose counts and fixed choices only',()=>{
   assert.equal(e.question(r,null,'private'),'');
   assert.equal(e.question(r,null,4),'');
   assert.doesNotMatch(e.question(r,1234567891,2),/1234567891|1,234,567,891/);
+});
+test('free checks remain useful when an attachment does not fit a paid order',()=>{
+  const raw='SKU,Price\nsecret-item,3999\nsecret-item,3999';
+  for (const filename of ['private.TSV','private.txt','private&name.csv','private..csv','_private.csv','COM1.csv','a'.repeat(117)+'.csv']) {
+    const file=e.parse(filename.endsWith('.csv')?raw:raw.replaceAll(',','\t'),filename);
+    const r=e.inspect(file,0,1);
+    assert.deepEqual(flags(r),{duplicate:[2,3]});
+    assert.equal(e.route(r),'review');
+    assert.equal(e.route(r,2),'invalid');
+    assert.equal(e.route(r,5000),'review');
+    assert.equal(e.route(r,10001),'larger');
+    assert.match(e.report(r),/Records 2, 3/);
+    assert.match(e.report(r),/Before ordering/);
+    assert.doesNotMatch(e.report(r),/private|secret-item|3999|COM1/);
+    for (const n of [null,3,10001]) {
+      assert.equal(e.question(r,n,2),'');
+      assert.equal(e.brief(r,n),'');
+    }
+  }
+  for (const filename of ['','Fresh stock (2).CSV','Crème-2026.csv','a'.repeat(116)+'.csv']) {
+    const r=e.inspect(e.parse(raw,filename),0,1);
+    assert.equal(e.route(r),'standard');
+    assert.equal(e.route(r,40),'premium');
+    assert.doesNotMatch(e.report(r),/Before ordering/);
+  }
+});
+test('check compatibility across columns, headers and quoted fields even with price checks off',()=>{
+  for (const value of [' -5','+0042','\uFEFF@private','=private','＠private','＋private','－private','＝private','bad\u0080cell']) {
+    const table=e.parse('SKU,Price,Note\n00107,5,"'+value+'"\n00107,5,"'+value+'"','private.csv');
+    for (const price of [1,-1]) {
+      const r=e.inspect(table,0,price);
+      assert.equal(e.route(r),'review');
+      assert.equal(e.question(r,4,1),'');
+      assert.equal(e.brief(r,null),'');
+      assert.doesNotMatch(e.report(r),/private|00107/);
+    }
+  }
+  assert.equal(e.route(check('SKU,+Price\nA,5\nA,5')),'review');
+  assert.equal(e.route(check('SKU,Price\nBK-40,7\nBK-40,7')),'standard');
+  assert.equal(e.route(check('SKU,Price\nA,-2')),'source');
+  assert.equal(e.route(check('SKU,Price\nA,-2'),9),'review');
+});
+test('attachment field limits count characters, not UTF-16 code units',()=>{
+  const raw='SKU,Price,Notes\n A,5,';
+  // The two alternate delimiters each see the entire record as one field.
+  const room=1048576-' A,5,'.length;
+  assert.equal(e.route(check(raw+'x'.repeat(room)+'📦')),'review');
+  assert.equal(e.route(check(raw+'x'.repeat(room-1)+'📦')),'standard');
+});
+test('other delimiter readings can require a format check without changing the free results',()=>{
+  for (const row of ['x,12;-4','x,blue\t+1','x,"ABC; -2"','x,12\t@memo']) {
+    const r=check('SKU,Price\n'+row+'\n'+row);
+    assert.deepEqual(flags(r).duplicate,[2,3]);
+    assert.equal(e.route(r),'review');
+  }
+  assert.equal(e.route(check('"SKU";"Price"\nA;5\nA;5')),'review');
+  assert.equal(e.route(check('SKU,Price\n"A, -40",5\n"A, -40",5')),'standard');
+  assert.equal(e.route(check('SKU,Price\n"BK-40 ""red""",5\n"BK-40 ""red""",5')),'standard');
 });
 test('eight-row fixture counts rows, not total flags',()=>{
   const r=check(e.sample,0,3);
@@ -132,7 +190,8 @@ test('do not silently coerce missing prices, currency or separators',()=>{
 test('save contains no raw headers, codes, prices or formula text',()=>{
   const r=check('MyPrivateSKU,Price\n=privateCode,3999\n=privateCode,3\n@neverinclude,-2');
   for(const t of [e.report(r),e.brief(r,null),e.brief(r,3002)]) assert.doesNotMatch(t,/private|neverinclude|3999/i);
-  assert.match(e.brief(r,3002),/3002/);
+  assert.equal(e.brief(r,3002),'');
+  assert.match(e.brief(check('sku,price\nA,2\nA,2'),3002),/3002/);
   assert.match(e.report(r),/Records 2, 3/);
 });
 test('reject malformed input, binary data and oversize tables without partial analysis',()=>{

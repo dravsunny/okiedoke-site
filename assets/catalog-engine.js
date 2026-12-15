@@ -25,7 +25,48 @@
     price: ['Unclear price', 'Check separators, negative amounts and text. This value was left out of the price comparison.'],
     zero: ['Zero price', 'Confirm the product is intentionally free.']
   };
-  function parse(input) {
+  // The browser can read more formats than the paid cleanup service. Carry
+  // only fixed advice into the result, never a file name or a cell value.
+  // The order reader checks three delimiters independently. Stream the other
+  // interpretations too, without making more copies of the parsed table.
+  function needsReview(text,delimiter) {
+    let quoted=false, closed=false, prefix=true, size=0;
+    for (const ch of text) {
+      if (quoted) {
+        if (ch==='"') { quoted=false; closed=true; continue; }
+      } else if (closed && ch==='"') {
+        quoted=true; closed=false; // a literal quote in a quoted field
+      } else if (ch===delimiter || ch==='\r' || ch==='\n') {
+        closed=false; prefix=true; size=0;
+        continue;
+      } else if (closed) {
+        if (delimiter===',') return true; // only the comma reader is strict
+        closed=false;
+      } else if (size===0 && ch==='"') {
+        quoted=true;
+        continue;
+      }
+      if (++size>1048576) return true;
+      if (prefix && !/\s/.test(ch)) {
+        if ('=+-@＝＋－＠'.includes(ch)) return true;
+        prefix=false;
+      }
+    }
+    return quoted && delimiter===',';
+  }
+  function orderNote(filename,text) {
+    if (/[\x7f-\x9f]/.test(text) || /^\s*sep\s*=/i.test(text) ||
+        [',',';','\t'].some(delimiter=>needsReview(text,delimiter))) {
+      return 'Some cells may prevent us from processing this file. Keep the original values. Ask about the format before paying, without sending the file or any rows.';
+    }
+    if (filename && !/\.csv$/i.test(filename)) return 'TSV and text tables work for this free check. For paid cleanup, export a copy as CSV or Excel with product codes stored as text. Recheck a CSV copy before ordering.';
+    if (filename && (filename.length>120 || !/^[\p{L}\p{N}][\p{L}\p{N}\p{M} _().-]*\.csv$/iu.test(filename) ||
+        /\.\.|^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\s*\.|$)/i.test(filename))) {
+      return 'The order system cannot accept this file name. Save a copy with a short, simple name such as stock.csv and check it again before ordering.';
+    }
+    return '';
+  }
+  function parse(input,filename='') {
     if (typeof input !== 'string' || input.length > limit || new TextEncoder().encode(input).length > limit) throw Error('Choose a file or paste up to 5 MiB of text.');
     const text = input.replace(/^\uFEFF/, '');
     if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(text)) throw Error('This does not look like a text export. Save a UTF-8 CSV first.');
@@ -77,7 +118,7 @@
     if (quoted) throw Error('Record '+record+' has an unclosed quote. Check the original export.');
     if (value || row.length || closed) finish();
     if (!rows.length) throw Error('Include column headings and at least one product row.');
-    return {header,rows,empty};
+    return {header,rows,empty,orderNote:orderNote(filename,text)};
   }
   function guess(header, keys) {
     const candidates = header.map((h,i)=>keys.includes(h.trim().toLowerCase().replace(/[\s_-]+/g,''))?i:-1).filter(i=>i>=0);
@@ -168,7 +209,7 @@
       if (matches[code]?.length>1) finding.groups=matches[code].sort((a,b)=>a[0]-b[0]);
       results.push(finding);
     }
-    return {total:table.rows.length, empty:table.empty, count:flagged.size, checksPrice:price!==-1, results};
+    return {total:table.rows.length, empty:table.empty, count:flagged.size, checksPrice:price!==-1, results,orderNote:table.orderNote};
   }
   function report(r) {
     const lines=[
@@ -189,6 +230,7 @@
       lines.push(x.detail,'');
     }
     if (!r.count) lines.push('No flags in the selected checks. Verify variants, currency and platform requirements separately.','');
+    if (r.orderNote) lines.push('Before ordering',r.orderNote,'');
     return lines.concat('https://okiedoke.design/express/catalog-checker/').join('\r\n');
   }
   // A price dispute, absent identifier or variant needs a store decision.
@@ -196,15 +238,18 @@
   function route(r,combined=null) {
     if (combined!==null) {
       if (!Number.isSafeInteger(combined) || combined<=r.total) return 'invalid';
-      return combined>10000?'larger':'premium';
+      if (combined>10000) return 'larger';
+      return r.orderNote?'review':'premium';
     }
     if (!r.count) return 'clear';
     if (!r.results.some(x=>x.code==='duplicate'||x.code==='spaces')) return 'source';
+    if (r.orderNote) return 'review';
     return r.total>3000?'premium':'standard';
   }
   // Build a preview using counts and a fixed vocabulary. Never use a file name,
   // column name, value or individual record number in a pre-purchase question.
   function question(r,combined,frequency) {
+    if (r.orderNote) return '';
     const tier=route(r,combined);
     if (!['standard','premium','larger'].includes(tier)) return '';
     if (!Number.isInteger(frequency)) return '';
@@ -222,6 +267,7 @@
     ].join('\r\n');
   }
   function brief(r,combinedCount) {
+    if (r.orderNote) return '';
     return [
       'OKIEDOKE EXPRESS   /   CATALOG CLEANUP',
       'Prepare before ordering. After payment, paste the completed instructions into the order email and attach your source files.',

@@ -61,7 +61,7 @@
     const info=byId('scope'), next=byId('package');
     next.href='/express/data-cleanup/#packages';
     next.textContent='Compare all packages';
-    next.hidden=route==='invalid'||route==='larger';
+    next.hidden=route==='invalid'||route==='larger'||!!result.orderNote;
     all.setAttribute('aria-invalid',String(route==='invalid'));
     byId('brief').hidden=byId('brief-note').hidden=demo||!['standard','premium'].includes(route);
     preview();
@@ -75,6 +75,19 @@
       'Use the report to fix these rows yourself, or tell us which repeats to remove and how to format the file. You choose the prices. We return a spreadsheet or CSV and a change log.';
     if (route==='invalid') {
       info.textContent='Include this file plus the rows from the other files. Enter at least '+fmt(result.total+1)+' rows.';
+      return;
+    }
+    if (result.orderNote) {
+      if (!self) {
+        byId('help-title').textContent='Check the file before paying';
+        byId('advice').textContent='You can still download your free report. No order has been placed.';
+      }
+      info.textContent=(route==='larger'?'Over 10,000 rows. Check the total with us first. ':'')+result.orderNote;
+      if (!self) {
+        next.textContent='Ask about file requirements';
+        next.href=byId('contact').href;
+        next.hidden=false;
+      }
       return;
     }
     if (route==='larger') {
@@ -129,8 +142,8 @@
     byId('detail').hidden=false;
     recommend();
   }
-  function open(text,isSample) {
-    try {data=api.parse(text);}
+  function open(text,isSample,filename) {
+    try {data=api.parse(text,filename);}
     catch(e){warn(e.message);return false;}
     demo=isSample;
     source.value='';
@@ -159,7 +172,7 @@
     if (!/\.(csv|tsv|txt)$/i.test(f.name)) return warn('Save a UTF-8 CSV or TSV file first.');
     try {
       const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
-      if (request===generation) open(text,false);
+      if (request===generation) open(text,false,f.name);
     } catch {if (request===generation) warn('Could not read this file as UTF-8. Export a new UTF-8 CSV and try again.');}
   });
   byId('sample').addEventListener('click',()=>{clear();open(api.sample,true);});
