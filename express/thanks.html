@@ -11,61 +11,172 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/studio.css">
 <style>
-main{max-width:740px;margin:0 auto;padding:44px 22px 80px}
-h1{font-size:clamp(38px,6vw,58px);margin-bottom:20px}
-.box{background:var(--white);border:1px solid var(--rule);border-radius:10px;padding:clamp(18px,4vw,32px);margin:24px 0}
-ol{padding-left:22px}li+li,p+p,ol+p,p+ol{margin-top:16px}
-.ghost{border:1px solid var(--red);border-radius:6px;background:none;color:var(--red);font-weight:600;min-height:44px;padding:8px 16px;margin-top:10px;display:block}
-code{font:15px/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;background:var(--tint);padding:4px 6px;display:block;margin-top:10px}
-.muted{color:var(--soft);font-size:16px}.mark{margin:0 0 42px}
+main{max-width:980px;margin:auto;padding:clamp(18px,3vw,38px) clamp(16px,4vw,36px) 68px;overflow-wrap:anywhere}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-bottom:16px;margin-bottom:clamp(28px,4vw,44px)}
+.label{margin:0}
+h1{font-size:clamp(36px,5.4vw,60px);margin-bottom:14px}
+h2{font-size:clamp(25px,3vw,32px);line-height:1.14;margin-bottom:14px}
+p+p{margin-top:12px}
+.receipt{max-width:69ch;color:var(--soft)}
+.sheet{margin:26px 0;background:var(--white);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.guide{display:grid;grid-template-columns:1.12fr 1fr}
+section{min-width:0;padding:clamp(18px,3vw,30px)}
+.draft{background:#e7eee5;border-left:1px solid var(--rule)}
+label{display:block;margin-bottom:6px;font-weight:600}
+select{display:block;width:100%;min-height:46px;padding:8px 10px;border:1px solid var(--soft);border-radius:6px;background:var(--white);font-size:16px}
+ul{padding-left:1.2em;margin:18px 0}
+li+li{margin-top:8px}
+li::marker{color:var(--green)}
+.example{margin:14px 0 0;border-left:3px solid var(--red);padding-left:14px}
+.example strong{display:block;color:var(--green);font-size:15px;margin-bottom:4px}
+.button{margin:18px 0 10px}
+code{display:block;font:14px/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;user-select:all;margin:6px 0}
+.subject-block{border-top:1px solid #b6c9bb;padding-top:16px;margin-top:18px}
+#copy{background:transparent;border:1px solid var(--green);border-radius:6px;color:var(--green);min-height:44px;padding:8px 14px;font-size:16px;font-weight:600;margin-top:6px}
+#copy:hover{color:var(--white);background:var(--green)}
+#copy-status:not(:empty){margin-top:8px}
+#no-code{max-width:70ch}
+.after{margin:26px 0 0;max-width:70ch}
+@media(max-width:710px){.guide{grid-template-columns:1fr}.draft{border-left:0;border-top:1px solid var(--rule)}.button{width:100%}}
+@media(max-width:410px){.mark{font-size:23px}.mark img{width:32px;height:32px}.label{font-size:14px}}
 </style>
 </head>
 <body><main>
+<header>
 <a class="mark" href="/"><img src="/logo.svg" width="40" height="40" alt="">Okiedoke</a>
-<p class="label">Express · File handoff</p>
-<h1>Send your files after checkout</h1>
-<p>Use your Stripe receipt to confirm payment. This page helps match your files to your order. If you’re unsure whether you paid, <a href="mailto:hello@okiedoke.design?subject=Express%20payment%20question">check with us</a> before paying again.</p>
+<p class="label">Express</p>
+</header>
+<h1 id="title">Check your Express order</h1>
+<p class="receipt" id="receipt">Use your Stripe receipt to confirm payment. If you’re unsure whether you paid, <a href="mailto:hello@okiedoke.design?subject=Express%20payment%20question">check with us</a> before paying again.</p>
 
-<div class="box" id="with-code" hidden>
-<p><a class="btn button" id="mail">Email us your files</a></p>
-<ol>
-<li>The button opens an email to hello@okiedoke.design with your order code already in the subject. Send it from the address you paid with.</li>
-<li>Attach your files (up to 20 MB in total) and tell us what you need, the platform you use and any colors, fonts or keywords to include.</li>
-</ol>
-<p class="muted">If the button doesn't open your email, write to <b>hello@okiedoke.design</b> and use this subject. <code id="subject"></code><button class="btn ghost" id="copy" type="button">Copy</button></p>
+<div class="sheet guide" id="with-code" hidden>
+<section aria-labelledby="prepare">
+<h2 id="prepare">1. Prepare your brief</h2>
+<label for="service">Which service are these files for?</label>
+<select id="service" aria-controls="prompts">
+  <option value="general">Show general instructions</option>
+  <option value="data">Data cleanup</option>
+  <option value="products">Product descriptions</option>
+  <option value="excel">Spreadsheets</option>
+  <option value="slides">Presentations</option>
+</select>
+<div id="prompts" aria-live="polite" aria-atomic="true">
+<div id="general">
+<ul>
+<li>Attach the files we should work from.</li>
+<li>Describe the result you need and where you’ll use it.</li>
+<li>Give one example of a correct result or something we should leave unchanged.</li>
+</ul>
+<p class="small">Choose your service above for a specific example. Your purchase stays the same.</p>
+</div>
+<div id="data" hidden>
+<ul>
+<li>Attach Excel or CSV files, or a PDF with selectable text. Name the sheets or pages to use.</li>
+<li>If your package includes duplicate removal, say which columns identify a duplicate and what to keep if values disagree.</li>
+<li>Choose Excel or CSV. Mention any date formats or leading zeros to preserve.</li>
+</ul>
+<p class="example"><strong>Example</strong>“Keep one row per SKU and size. If prices differ, use the newest date. Keep 0042 as text in Excel.”</p>
+</div>
+<div id="products" hidden>
+<ul>
+<li>List the products and verified facts for each, such as material, size and features.</li>
+<li>Name the store platform and who buys the products.</li>
+<li>Describe the tone, keywords and claims to avoid.</li>
+</ul>
+<p class="example"><strong>Example</strong>“For our Etsy shop, write for first-time gardeners. Use plain language and only the measurements in the sheet.”</p>
+</div>
+<div id="excel" hidden>
+<ul>
+<li>Attach an Excel or CSV file. Export a Google Sheet as .xlsx.</li>
+<li>Name the sheet and cells to change, and whether you’ll use Excel or Google Sheets.</li>
+<li>Give a sample input and the result you expect.</li>
+</ul>
+<p class="example"><strong>Example</strong>“In Google Sheets, total only paid rows on the Orders tab. With $20 paid and $10 pending, the total should be $20.”</p>
+</div>
+<div id="slides" hidden>
+<ul>
+<li>Attach your notes or current deck and the numbers behind any charts.</li>
+<li>Name the audience, the main takeaway and whether you’ll use PowerPoint or Google Slides.</li>
+<li>Place any approved JPG or PNG images inside the deck or document. Include brand colors if needed.</li>
+</ul>
+<p class="example"><strong>Example</strong>“Prepare six PowerPoint slides for store owners. Lead with the sales trend and close with the next buying decision.”</p>
+</div>
+</div>
+</section>
+
+<section class="draft" aria-labelledby="send">
+<h2 id="send">2. Email your order</h2>
+<p>Send from the address you paid with. In the email body, describe the job in your own words or paste the answers from your worksheet. Attach up to <strong>20 files, 20 MB total</strong>.</p>
+<p class="small">Only send materials you have permission to use. Remove health records, ID numbers, financial details, passwords and other sensitive data. No schoolwork.</p>
+<a class="btn button" id="mail">Open email draft <span aria-hidden="true">↗</span></a>
+<p class="small">We fill in the address and subject. You add your instructions and files, then send.</p>
+<div class="subject-block">
+<p><strong>Using webmail?</strong> Start a new email to <b>hello@okiedoke.design</b> with this exact subject.</p>
+<code id="subject"></code>
+<button id="copy" type="button">Copy subject</button>
+<p class="small" role="status" id="copy-status"></p>
+</div>
+</section>
 </div>
 
-<div class="box" id="no-code">
-<ol>
-<li>Email <a href="mailto:hello@okiedoke.design?subject=Express%20order">hello@okiedoke.design</a> from the address you paid with, with <b>Express order</b> in the subject.</li>
-<li>Attach your files (up to 20 MB in total) and tell us what you need, the platform you use and any colors, fonts or keywords to include.</li>
-</ol>
-<p class="muted">No usable order code was found. If you have a receipt, tell us roughly when you paid. We'll find your order by hand and reply with next steps, so it can take a little longer.</p>
-</div>
+<section class="sheet" id="no-code">
+<h2>Find your order</h2>
+<p>We couldn’t read a single order code on this page. If you have a receipt, email <a href="mailto:hello@okiedoke.design?subject=Express%20order">hello@okiedoke.design</a> from the address you paid with. Use <strong>Express order</strong> as the subject and tell us roughly when you paid.</p>
+<p>Wait for us to match your order before sending files. Leave out payment details and personal records.</p>
+</section>
 
-<p><strong>Before you send</strong> · Remove sensitive data, including health records, ID numbers, financial accounts and passwords. Don’t send schoolwork.</p>
-<p>The delivery time starts once we have your files and instructions. If anything essential is missing, we'll reply with a question first. Your finished files arrive by email. Reply to that message for a revision included in your package.</p>
-<p><a href="./">See packages for another project</a></p>
+<div id="next" hidden>
+<details>
+<summary>Which files can I attach?</summary>
+<p>Use .xlsx, .csv, .docx, .pptx, .txt, .md or PDFs with selectable text. Give each file a unique name of up to 120 characters, including the extension. Start with a letter or number and stick to English letters, numbers, spaces, single dots, hyphens and underscores. For example, rename <b>products (2).csv</b> to <b>products-2.csv</b>.</p>
+</details>
+<div class="after">
+<h2>What happens next?</h2>
+<p>Delivery time starts when we have your files and instructions. If anything essential is missing, we’ll email a question first. We’ll send your finished files by email. Reply to that message for an included revision.</p>
+<p><a href="./">See packages for a new project</a></p>
+</div>
+</div>
 </main>
 <script>
-// Stripe sends buyers here with ?order={CHECKOUT_SESSION_ID}. The order code goes in the email subject so the store can find this exact payment.
 (function () {
-  var order = new URLSearchParams(location.search).get('order') || '';
-  if (!/^cs_(live|test)_[A-Za-z0-9]{10,200}$/.test(order)) return;
-  if (order.startsWith('cs_test_')) {
-    document.getElementById('no-code').textContent = 'This is a test checkout code. It does not confirm a live payment. Please do not send real files.';
+  // The URL only helps match the email. Payment and package checks happen separately.
+  var orders = new URLSearchParams(location.search).getAll('order');
+  var recovery = document.getElementById('no-code');
+  var heading = document.getElementById('title');
+  if (orders.some(function (code) { return /^cs_test_/i.test(code); })) {
+    heading.textContent = 'Test checkout';
+    document.getElementById('receipt').hidden = true;
+    recovery.textContent = 'This is a test checkout code. It does not confirm a live payment. Please do not send real files.';
     return;
   }
-  var subject = 'Express order ' + order;
-  var body = 'What should the finished result do?\n\n\nWhich platform (for example Excel or Google Sheets, PowerPoint or Google Slides, Shopify, Amazon or Etsy)?\n\n\nColors, fonts or keywords, if any:\n\n\n(Attach your files, up to 20 MB in total.)\n';
-  document.getElementById('mail').href = 'mailto:hello@okiedoke.design?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-  document.getElementById('subject').textContent = subject;
-  document.getElementById('copy').addEventListener('click', function () {
-    var btn = this;
-    try { navigator.clipboard.writeText(subject).then(function () { btn.textContent = 'Copied'; }, function () { btn.textContent = 'Select and copy it'; }); } catch (e) { btn.textContent = 'Select and copy it'; }
+  if (orders.length !== 1 || !/^cs_live_[A-Za-z0-9]{10,200}$/.test(orders[0])) return;
+  var subject = 'Express order ' + orders[0];
+  var subjectText = document.getElementById('subject');
+  var service = document.getElementById('service');
+  var prompts = document.getElementById('prompts');
+  function showGuide() {
+    for (var panel of prompts.children) panel.hidden = panel.id !== service.value;
+  }
+  service.addEventListener('change', showGuide);
+  window.addEventListener('pageshow', showGuide);
+  showGuide();
+
+  // An unanswered template in the body could be mistaken for buyer instructions.
+  document.getElementById('mail').href = 'mailto:hello@okiedoke.design?subject=' + encodeURIComponent(subject);
+  subjectText.textContent = subject;
+  document.getElementById('copy').addEventListener('click', async function () {
+    var status = document.getElementById('copy-status');
+    try {
+      await navigator.clipboard.writeText(subject);
+      status.textContent = 'Subject copied.';
+    } catch (error) {
+      status.textContent = 'Select and copy the full subject above.';
+    }
   });
+  recovery.hidden = true;
+  heading.textContent = 'Send your files after checkout';
   document.getElementById('with-code').hidden = false;
-  document.getElementById('no-code').hidden = true;
+  document.getElementById('next').hidden = false;
 })();
 </script>
 </body>
