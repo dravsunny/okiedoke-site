@@ -3,6 +3,12 @@
 .dark p+p,.offer p+p,#pilot p+p{margin-top:16px}
 .demo-note{color:var(--soft);font-size:16px;max-width:46ch}
 #demo{align-items:center}
+#homeowner-preview{margin-top:18px;font-size:16px}
+#homeowner-preview dl{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px 16px;padding-bottom:16px;overflow-wrap:anywhere}
+#homeowner-preview dt{color:var(--soft)}
+#homeowner-preview a{display:none}
+#demo:has(#sim:not([hidden])) #homeowner-preview a{display:inline-flex;margin-bottom:12px}
+#sim:focus-visible{outline-color:#fce395}
 #demo .window{background:var(--white);color:var(--ink);--soft:#435e54;--rule:#cdcec1;border-radius:12px;box-shadow:0 12px 0 #051e18}
 #demo .window .label,#demo .window .textlink{color:var(--green)}
 #demo .window .label:before{border-color:var(--red)}

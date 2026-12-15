@@ -39,10 +39,21 @@
     <p>Alex wants a roof inspection. Try both outcomes to see what happens when a roofer responds and when a request is still open two days later.</p>
     <p class="demo-note">This is a simulation. No details are collected, no emails go out and no job is booked.</p>
     <p><a class="textlink" href="/guides/roofing-quote-follow-up/">Watch the callback example · 20 seconds →</a></p>
-    <p class="demo-note">Want to see the homeowner’s layout? <a href="https://lc.okiedoke.design/r/demo-roofing" rel="noreferrer">View the demo request form</a>. Please leave it blank.</p>
+    <details id="homeowner-preview">
+      <summary>See Alex’s sample answers</summary>
+      <dl>
+        <dt>Name</dt><dd>Alex</dd>
+        <dt>Email</dt><dd>alex@example.com</dd>
+        <dt>Phone (optional)</dt><dd>Left blank</dd>
+        <dt>Address or ZIP code</dt><dd>123 Example Street</dd>
+        <dt>Job</dt><dd>Roof inspection</dd>
+        <dt>Details (optional)</dt><dd>“I’d like an estimate for a roof inspection. Afternoons work best.”</dd>
+      </dl>
+      <a class="textlink" href="#sim">Go to the example <span aria-hidden="true">→</span></a>
+    </details>
   </div>
   <div>
-    <div class="window" id="sim" hidden>
+    <div class="window" id="sim" tabindex="-1" hidden>
       <div class="bar"><span id="time">Monday · 10 am</span><span>Demo</span></div>
       <div class="screen">
         <div id="scene" aria-live="polite" aria-atomic="true">
