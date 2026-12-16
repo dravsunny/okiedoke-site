@@ -146,7 +146,23 @@ const requirements = (service='file') => `<p class="small warning"><strong>Aim f
 const nav = `<a class="skip" href="#main">Skip to content</a>
 <header class="mast wrap"><a class="mark" href="/"><img src="/logo.svg" width="40" height="40" alt="">Okiedoke</a>
 <nav class="menu" aria-label="Main"><a href="/express/">Express</a><a href="#faq">Questions</a><a class="button ink" href="#packages">See prices</a></nav></header>`;
-const frame = (title,desc,url,ld,content,extra = "") => `<!doctype html>
+const cardAlt = {
+  express: "A desk with a spreadsheet, chart and coffee. Okiedoke Express handles sheets, slides, cleanup and product copy.",
+  data: "Sample catalog cleanup. One repeat removed from eight rows, seven rows returned and three flagged for review.",
+  excel: "Example spreadsheet with mug, bowl and vase sales totaling $536.",
+  slides: "Example presentation comparing 24 pieces sold on Saturday with 18 on Sunday.",
+  copy: "A blue 12 oz mug marked hand wash only. See how product notes become a listing.",
+};
+const shareCard = id => {
+  const asset = `assets/share-${id}.jpg`;
+  if (!cardAlt[id] || !fs.existsSync(path.join(root, asset))) throw new Error(`Missing share card for ${id}`);
+  return `<meta property="og:image" content="${BASE}/${asset}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(cardAlt[id])}">
+<meta name="twitter:card" content="summary_large_image">`;
+};
+const frame = (title,desc,url,ld,card,content,extra = "") => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -162,6 +178,7 @@ const frame = (title,desc,url,ld,content,extra = "") => `<!doctype html>
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
+${shareCard(card)}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <link rel="preload" href="/assets/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
@@ -256,7 +273,7 @@ for (const svc of CATALOG) {
     ],
   };
   const others = CATALOG.filter(s => s.id !== svc.id).map(s => `<a href="../${PAGES[s.id].slug}/">${esc(PAGES[s.id].short)}</a>`).join("");
-  const html = frame(p.title+" | Okiedoke Express", p.description, url, ld, `<section class="banner service">
+  const html = frame(p.title+" | Okiedoke Express", p.description, url, ld, svc.id, `<section class="banner service">
   <div class="banner-copy">
     <p class="label"><a href="/express/">Express</a> / ${esc(p.short)}</p>
     <h1>${esc(samples[svc.id].title)}</h1>
@@ -315,7 +332,7 @@ const ld = {
 };
 const index = frame("Okiedoke Express | Spreadsheets, slides, clean data and product copy",
   "See samples, check your project size and pick a fixed-price package from $25 USD. Get your files by email in 2 to 5 days after we have everything we need.",
-  BASE+"/express/", ld, `<section class="banner">
+  BASE+"/express/", ld, "express", `<section class="banner">
   <div class="banner-copy">
     <p class="label">Okiedoke Express</p>
     <h1>Get that file off your to-do list</h1>
