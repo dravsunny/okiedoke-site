@@ -34,6 +34,30 @@ test('one file, requested merges and unsupported totals route independently',()=
   assert.match(e.question(repeat,10001,3),/more than 10,000/);
   assert.doesNotMatch(e.question(repeat,10001,3),/Standard|Premium|data-premium/);
 });
+test('format questions work for a single cell, a repeat or a clear check without sending product data',()=>{
+  for(const rows of ['private_sku,-13.77','private_sku,-13.77\nprivate_sku,-13.77','private_sku,13.77']) {
+    const raw='private_header,private_price,private_note\n'+rows.split('\n').map(l=>l+',+private_value').join('\n');
+    for(const col of [1,-1]){
+      const r=e.inspect(e.parse(raw,'private_file.csv'),0,col);
+      for(const [n,label] of [[null,'up to 3,000'],[3000,'up to 3,000'],[3001,'3,001 to 10,000'],[10000,'3,001 to 10,000'],[10001,'more than 10,000'],[987654321,'more than 10,000']]){
+        const note=e.formatQuestion(r,n,2);
+        assert.ok(note.includes(label));
+        assert.match(note,/monthly/);
+        assert.doesNotMatch(note,/private|13\.77|987654321|Standard|Premium|https?:|Express order|\.csv/i);
+        assert.equal(e.question(r,n,2),'');
+        assert.equal(e.brief(r,n),'');
+      }
+      for(const total of [NaN,0,r.total,3.1])assert.equal(e.formatQuestion(r,total,1),'');
+      for(const cadence of [-1,'1',1.1,4])assert.equal(e.formatQuestion(r,null,cadence),'');
+    }
+  }
+  const ordinary=check('sku,price\nprivate,2\nprivate,2');
+  assert.equal(e.formatQuestion(ordinary,null,0),'');
+  for(const file of ['private..csv','private.tsv']){
+    const t=e.parse('sku,price\nprivate,2\nprivate,2',file);
+    assert.equal(e.formatQuestion(e.inspect(t,0,1),null,0),'');
+  }
+});
 test('opt-in batch questions expose counts and fixed choices only',()=>{
   const raw='private_role,private_price\nprivate_product,3999\nprivate_product,3999';
   const r=check(raw);
@@ -53,7 +77,7 @@ test('opt-in batch questions expose counts and fixed choices only',()=>{
 });
 test('free checks remain useful when an attachment does not fit a paid order',()=>{
   const raw='SKU,Price\nsecret-item,3999\nsecret-item,3999';
-  for (const filename of ['private.TSV','private.txt','private&name.csv','private..csv','_private.csv','COM1.csv','a'.repeat(117)+'.csv']) {
+  for (const filename of ['private.TSV','private.txt','private&name.csv','private..csv','_private.csv','COM1.csv','Fresh stock (2).CSV','Crème-2026.csv','a'.repeat(117)+'.csv']) {
     const file=e.parse(filename.endsWith('.csv')?raw:raw.replaceAll(',','\t'),filename);
     const r=e.inspect(file,0,1);
     assert.deepEqual(flags(r),{duplicate:[2,3]});
@@ -69,7 +93,7 @@ test('free checks remain useful when an attachment does not fit a paid order',()
       assert.equal(e.brief(r,n),'');
     }
   }
-  for (const filename of ['','Fresh stock (2).CSV','Crème-2026.csv','a'.repeat(116)+'.csv']) {
+  for (const filename of ['','Fresh stock 2.CSV','Creme-2026.csv','stock_2026.12.cSv','a'.repeat(116)+'.csv']) {
     const r=e.inspect(e.parse(raw,filename),0,1);
     assert.equal(e.route(r),'standard');
     assert.equal(e.route(r,40),'premium');

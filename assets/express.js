@@ -82,7 +82,9 @@
       'Before sending', 'Only share material you have permission to use.',
       'No schoolwork, passwords, health records, IDs or financial account details.',
       'After payment, use the order subject on the return page.',
-      'Email your instructions and files (20 MB total) from your checkout address.',
+      'Send one email from your checkout address with your instructions and up to 20 files.',
+      'Aim for 14 MB or less in attachments. The 20 MiB message limit includes email encoding.',
+      'Ask about larger files before paying. Leave them out of your question.',
       'Delivery starts once we have everything we need.',
     ];
     const a = document.createElement('a');

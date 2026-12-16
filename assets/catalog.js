@@ -52,11 +52,16 @@
     byId('draft').href='mailto:hello@okiedoke.design';
   }
   function preview() {
-    const note=result&&!demo?api.question(result,merge.checked?all.valueAsNumber:null,frequency.selectedIndex):'';
+    const format=!!result?.orderNote;
+    const makeNote=format?api.formatQuestion:api.question;
+    const note=result&&!demo?makeNote(result,merge.checked?all.valueAsNumber:null,frequency.selectedIndex):'';
     if (!note) return resetQuestion();
     question.hidden=false;
+    byId('question-label').textContent=format?'Ask about file requirements':'Check the fit before paying';
+    byId('question-info').textContent=format?'Review this format question before sending. It shares a size range and the frequency you choose.':'Use this note with your team or ask us about one batch. Each new batch is a separate purchase.';
     byId('preview').textContent=note;
-    byId('draft').href='mailto:hello@okiedoke.design?subject=Catalog%20batch%20question&body='+encodeURIComponent(note);
+    const subject=format?'Catalog file scope':'Catalog batch question';
+    byId('draft').href='mailto:hello@okiedoke.design?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(note);
   }
   function recommend() {
     if (!result) return;
@@ -65,6 +70,9 @@
     const route=api.route(result,merge.checked?all.valueAsNumber:null);
     const info=byId('scope'), next=byId('package');
     next.href='/express/data-cleanup/#packages';
+    next.target='_blank';
+    next.setAttribute('aria-describedby','new-tab');
+    byId('new-tab').hidden=true;
     next.textContent='Compare all packages';
     next.hidden=route==='invalid'||route==='larger'||!!result.orderNote;
     all.setAttribute('aria-invalid',String(route==='invalid'));
@@ -83,14 +91,16 @@
       return;
     }
     if (result.orderNote) {
-      if (!self) {
+      if (!self||!question.hidden) {
         byId('help-title').textContent='Check the file before paying';
         byId('advice').textContent='You can still download your free report. No order has been placed.';
       }
       info.textContent=(route==='larger'?'Over 10,000 rows. Check the total with us first. ':'')+result.orderNote;
-      if (!self) {
+      if (!self&&question.hidden) {
         next.textContent='Ask about file requirements';
         next.href=byId('contact').href;
+        next.removeAttribute('target');
+        next.removeAttribute('aria-describedby');
         next.hidden=false;
       }
       return;
@@ -100,6 +110,7 @@
       if (demo) info.textContent+=' Check your own file to prepare a question.';
       return;
     }
+    byId('new-tab').hidden=false;
     if (self) {
       info.textContent=route==='clear'?'Keep your report for the next export.':'You can review these flags for free.';
       next.textContent='Compare options for separate formatting work';

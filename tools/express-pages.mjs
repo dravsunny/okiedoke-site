@@ -137,12 +137,12 @@ const written = [];
 const list = lines => `<ul>${lines.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
 const steps = `<ol class="steps">
   <li><h3>Choose a package</h3><p>Pay once through Stripe. You’ll see the full price, delivery time and revision count here first.</p></li>
-  <li><h3>Email your files</h3><p>After checkout, use the email button to keep your order code in the subject. Send up to 20 MB from your checkout address.</p></li>
+  <li><h3>Email your files</h3><p>After checkout, open the email draft to keep the order code in the subject. Send one email from your checkout address.</p></li>
   <li><h3>Review your work</h3><p>We email the finished files. Reply to that email for an included revision. For a new batch, choose a new package.</p></li>
 </ol>`;
 const rules = `<p class="small conditions">Delivery starts when we have your files and instructions. We use AI and automated checks. A person reviews work that fails those checks. If we can’t deliver, you get a full refund. <a href="/terms.html#express">Express terms</a></p>`;
 const questions = `<section class="band split" id="faq"><h2>Common questions</h2><div>${FAQ.map(([q,a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></section>`;
-const exclude = `<p class="small warning">Please skip school assignments and files with health records, ID numbers, bank or card details, passwords or other sensitive data. Only send material you have the right to share.</p>`;
+const requirements = (service='file') => `<p class="small warning"><strong>Aim for 14 MB or less across all attachments.</strong> Email encoding adds size and counts toward the 20 MiB message limit. <a href="mailto:hello@okiedoke.design?subject=${encodeURIComponent('Express · '+service+' scope')}">Ask about larger files before paying</a> without attaching them.<br>Use only material you can share. No schoolwork, health records, ID numbers, bank or card details, passwords or other sensitive data.</p>`;
 const nav = `<a class="skip" href="#main">Skip to content</a>
 <header class="mast wrap"><a class="mark" href="/"><img src="/logo.svg" width="40" height="40" alt="">Okiedoke</a>
 <nav class="menu" aria-label="Main"><a href="/express/">Express</a><a href="#faq">Questions</a><a class="button ink" href="#packages">See prices</a></nav></header>`;
@@ -167,7 +167,7 @@ const frame = (title,desc,url,ld,content,extra = "") => `<!doctype html>
 <link rel="preload" href="/assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/studio.css">
 <link rel="stylesheet" href="/assets/express.css">
-<script defer src="/assets/express.js"></script>
+<script defer src="/assets/express.js?v=mail1"></script>
 </head>
 <body>
 ${nav}
@@ -193,7 +193,7 @@ function batchInfo(index) {
           ${index ? '<p>In our Standard example, we removed one confirmed repeat from eight rows. We flagged three of the seven remaining rows for price review.</p>' + sampleFiles : ''}<p>Use Excel, CSV or a PDF with selectable text. We use AI and automated quality checks. <a href="/terms.html#express">Express terms</a></p>
           <a class="textlink" href="#prepare">See what to send ↓</a>
         </details>
-        <p class="small">Email up to 20 MB after payment. No sensitive data. Delivery time starts once we have your files and instructions.</p>
+        <p class="small">After payment, aim for 14 MB or less in attachments. No sensitive data. Delivery starts once we have your files and instructions.</p>
       </div>`;
 }
 function packages(svc, detailed=false) {
@@ -266,7 +266,7 @@ for (const svc of CATALOG) {
 ${['data','copy'].includes(svc.id) ? catalogCheck+'\n' : ''}${finder(svc)}
 <section class="band tinted" id="packages">
   <div class="section-top"><h2>Packages</h2><p>One payment through Stripe. The clock starts when we have your files and instructions.</p></div>
-  ${exclude}
+  ${requirements(svc.id)}
   <div class="pk">${packages(svc,true)}</div>
   ${rules}
 </section>
@@ -326,7 +326,7 @@ ${catalogCheck}
 <section class="band tinted" id="packages">
   <div class="section-top"><h2>All packages</h2><p>One payment through Stripe. Times start when we have your files and instructions.</p></div>
   <nav class="links svcnav" aria-label="Jump to service">${services.map(s => `<a href="#${s.id}">${esc(PAGES[s.id].short)}</a>`).join("")}</nav>
-  ${exclude}
+  ${requirements()}
   ${rules}
   <div id="catalog">${catalog}</div>
   <a class="textlink" href="#examples">Back to samples ↑</a>

@@ -54,15 +54,17 @@
     }
     return quoted && delimiter===',';
   }
+  const cellReview='Some cells may prevent us from processing this file. Keep the original values. Ask about the format before paying, without sending the file or any rows.';
   function orderNote(filename,text) {
     if (/[\x7f-\x9f]/.test(text) || /^\s*sep\s*=/i.test(text) ||
         [',',';','\t'].some(delimiter=>needsReview(text,delimiter))) {
-      return 'Some cells may prevent us from processing this file. Keep the original values. Ask about the format before paying, without sending the file or any rows.';
+      return cellReview;
     }
     if (filename && !/\.csv$/i.test(filename)) return 'TSV and text tables work for this free check. For paid cleanup, export a copy as CSV or Excel with product codes stored as text. Recheck a CSV copy before ordering.';
-    if (filename && (filename.length>120 || !/^[\p{L}\p{N}][\p{L}\p{N}\p{M} _().-]*\.csv$/iu.test(filename) ||
-        /\.\.|^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\s*\.|$)/i.test(filename))) {
-      return 'The order system cannot accept this file name. Save a copy with a short, simple name such as stock.csv and check it again before ordering.';
+    // The fulfillment queue accepts a narrower set than the local CSV reader.
+    if (filename && (filename.length>120 || !/^[A-Za-z0-9][A-Za-z0-9 _.-]*\.[cC][sS][vV]$/.test(filename) ||
+        /\.\.|^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\s*\.|$)/i.test(filename))) {
+      return 'Save a copy with a simpler name such as stock-2.csv and check it again before ordering. Start with a letter or number. Use only English letters, numbers, spaces, single dots, hyphens and underscores. Keep the name within 120 characters including .csv.';
     }
     return '';
   }
@@ -248,12 +250,29 @@
   }
   // Build a preview using counts and a fixed vocabulary. Never use a file name,
   // column name, value or individual record number in a pre-purchase question.
+  function cadenceText(frequency) {
+    if (!Number.isInteger(frequency)) return '';
+    return ['This is a one-time job.','I get a new batch weekly.','I get a new batch monthly.','Batches arrive as needed.'][frequency]||'';
+  }
+  // A format hold is separate from a package recommendation. Keep the note
+  // useful even when no duplicate was found, and disclose only a size range.
+  function formatQuestion(r,combined,frequency) {
+    if (r.orderNote!==cellReview || route(r,combined)==='invalid') return '';
+    const cadence=cadenceText(frequency);
+    if (!cadence) return '';
+    const total=combined??r.total;
+    const size=total>10000?'more than 10,000':total>3000?'3,001 to 10,000':'up to 3,000';
+    return [
+      'The Okiedoke catalog checker asked me to check the cell format before paying.',
+      'The batch has '+size+' data rows '+(combined===null?'in one file.':'across files or sheets. Only one file was checked.')+' '+cadence,
+      'How should I prepare a copy without changing the original values?'
+    ].join('\r\n');
+  }
   function question(r,combined,frequency) {
     if (r.orderNote) return '';
     const tier=route(r,combined);
     if (!['standard','premium','larger'].includes(tier)) return '';
-    if (!Number.isInteger(frequency)) return '';
-    const cadence=['This is a one-time job.','I get a new batch weekly.','I get a new batch monthly.','Batches arrive as needed.'][frequency];
+    const cadence=cadenceText(frequency);
     if (!cadence) return '';
     const scope=combined===null?'I need one sheet in one file cleaned up.':
       'I need to clean and merge '+(tier==='larger'?'more than 10,000':combined.toLocaleString('en-US'))+' rows across files or sheets.';
@@ -272,6 +291,7 @@
       'OKIEDOKE EXPRESS   /   CATALOG CLEANUP',
       'Prepare before ordering. After payment, paste the completed instructions into the order email and attach your source files.',
       'Keep the original Express order subject and send from your checkout email. No sensitive information or account access.',
+      'Aim for 14 MB or less across all attachments. Ask about larger files before paying, without sending the files.',
       '', 'Source: Okiedoke catalog checker. This file: '+r.total+' data rows, '+r.count+' flagged.',
       combinedCount?'I have multiple files or sheets. Total data rows across all files: '+combinedCount:'One file. Total rows including any other sheets: ____',
       'What I want changed: ____',
@@ -286,7 +306,7 @@
       ...r.results.map(x=>x.title+' · '+x.refs.length+' records')
     ].join('\r\n');
   }
-  const api=Object.freeze({sample,limit,parse,columns,inspect,report,brief,route,question});
+  const api=Object.freeze({sample,limit,parse,columns,inspect,report,brief,route,question,formatQuestion});
   if (typeof module!=='undefined' && module.exports) module.exports=api;
   else window.CatalogCheck=api;
 })();
