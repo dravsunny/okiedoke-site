@@ -122,14 +122,15 @@
     if (!rows.length) throw Error('Include column headings and at least one product row.');
     return {header,rows,empty,orderNote:orderNote(filename,text)};
   }
-  function guess(header, keys) {
+  function guess(header, keys, ambiguous=-1) {
     const candidates = header.map((h,i)=>keys.includes(h.trim().toLowerCase().replace(/[\s_-]+/g,''))?i:-1).filter(i=>i>=0);
-    return candidates.length===1?candidates[0]:-1;
+    return candidates.length>1?ambiguous:(candidates[0]??-1);
   }
   function columns(header) {
     return {
       sku:guess(header,['sku','variantsku','productsku','itemcode','stockkeepingunit','itemsku']),
-      price:guess(header,['price','variantprice','sellingprice','retailprice','saleprice','unitprice'])
+      // null means the user needs to decide. -1 deliberately skips price checks.
+      price:guess(header,['price','variantprice','sellingprice','retailprice','saleprice','regularprice','unitprice'],null)
     };
   }
   // No rounding or inferred currency conversion. More than two decimal places are ambiguous.
@@ -144,6 +145,7 @@
   function inspect(table, sku, price=-1) {
     const valid = i=>Number.isInteger(i) && i>=0 && i<table.header.length;
     if (!valid(sku)) throw Error('Choose the column that holds your SKUs.');
+    if (price===null) throw Error('Several price columns match. Choose one to compare or select “Skip price checks”.');
     if (price!==-1 && (!valid(price) || price===sku)) throw Error('Choose different SKU and price columns, or skip the price check.');
     const flagged=new Map(), group=new Map(), similar=new Map(), currencies=new Set(), results=[];
     if (price!==-1) {

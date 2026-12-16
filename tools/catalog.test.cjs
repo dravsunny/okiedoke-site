@@ -145,10 +145,39 @@ test('eight-row fixture counts rows, not total flags',()=>{
 });
 test('header aliases, uncertain assignments, same-column refusal',()=>{
   assert.deepEqual(e.columns(['Title','Variant SKU ','Variant Price']),{sku:1,price:2});
-  assert.deepEqual(e.columns(['Price','Price','SKU','Item code']),{sku:-1,price:-1});
+  assert.deepEqual(e.columns(['Price','Price','SKU','Item code']),{sku:-1,price:null});
   assert.throws(()=>check(e.sample,0,0),/different/);
   assert.throws(()=>check(e.sample,-1),/choose/i);
   assert.throws(()=>check(e.sample,0,4),/different/);
+});
+test('regular prices and a deliberate skip are different from an unresolved choice',()=>{
+  for (const column of ['Regular price','REGULAR_PRICE',' regular-price ']) {
+    assert.deepEqual(e.columns([column,'SKU']),{sku:1,price:0});
+  }
+  assert.deepEqual(e.columns(['SKU','Color']),{sku:0,price:-1});
+  assert.deepEqual(e.columns(['SKU','Price']),{sku:0,price:1});
+  assert.deepEqual(e.columns(['SKU','Sale price']),{sku:0,price:1});
+  assert.deepEqual(e.columns(['SKU','Price','Unit price']),{sku:0,price:null});
+  assert.deepEqual(flags(check('SKU,Regular price\n00107,18\n00107,16')),{conflict:[2,3]});
+});
+test('blank optional sale prices do not hide a regular-price conflict in either column order',()=>{
+  for (const regular of [0,2]) {
+    const line=(sku,price)=>regular===0?[price,sku,'']:[ '',sku,price];
+    const header=regular===0?['Regular price','SKU','Sale price']:['Sale price','SKU','Regular price'];
+    const rows=Array.from({length:98},(_,i)=>line('unique'+i,10));
+    const t=e.parse([header,...rows,line('00107',18),line('00107',16)].map(r=>r.join(',')).join('\n'));
+    const choice=e.columns(t.header);
+    assert.deepEqual(choice,{sku:1,price:null});
+    assert.throws(()=>e.inspect(t,choice.sku,choice.price),/Several price columns/);
+    const selected=e.inspect(t,choice.sku,regular);
+    assert.deepEqual([selected.count,selected.total],[2,100]);
+    assert.deepEqual(flags(selected),{conflict:[100,101]});
+    assert.equal(e.route(selected),'source');
+    assert.equal(e.inspect(t,choice.sku,2-regular).count,100);
+    const skipped=e.inspect(t,choice.sku,-1);
+    assert.equal(skipped.checksPrice,false);
+    assert.deepEqual(flags(skipped),{shared:[100,101]});
+  }
 });
 test('quotes, BOM, embedded CRLF, escaped punctuation and empty lines',()=>{
   const t=e.parse('\ufeffSKU,Name,Price\r\n"0003","One, ""two""\r\nthree",12\r\n\r\n0004,next,14\n');

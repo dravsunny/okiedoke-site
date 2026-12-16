@@ -22,8 +22,8 @@
 <link rel="preload" href="/assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/studio.css">
 <link rel="stylesheet" href="/assets/catalog.css?v=example1">
-<script defer src="/assets/catalog-engine.js?v=scope3"></script>
-<script defer src="/assets/catalog.js?v=scope3"></script>
+<script defer src="/assets/catalog-engine.js?v=prices4"></script>
+<script defer src="/assets/catalog.js?v=prices4"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -94,8 +94,8 @@
       <label for="sku">SKU or product code</label>
       <select id="sku"></select>
       <label for="price">Price in a single currency</label>
-      <select id="price"></select>
-      <p class="small">Change a column to update the results.</p>
+      <select id="price" aria-describedby="column-help"></select>
+      <p class="small" id="column-help">Change a column to update the results.</p>
       <div class="sample-link">
         <button type="button" class="textlink" id="copy-example" aria-describedby="share-note">Copy example link</button>
         <p class="small" id="share-note">Opens the same eight fictional rows for everyone. Your file and results stay private.</p>

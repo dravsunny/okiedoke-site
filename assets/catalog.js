@@ -131,7 +131,12 @@
     byId('detail').hidden=true;
     const list=byId('findings'), status=byId('status');
     list.replaceChildren();
-    try {result=api.inspect(data,Number(sku.value),Number(price.value));}
+    // A pending choice must not become column zero through Number('').
+    const priceIndex=price.value===''?null:Number(price.value);
+    byId('column-help').textContent=priceIndex===null?
+      'Compare one price at a time. A blank sale price can mean the item isn’t on sale.':
+      priceIndex===-1?'Price checks are off. Choose a column to include them.':'Change a column to update the results.';
+    try {result=api.inspect(data,Number(sku.value),priceIndex);}
     catch (e) {status.textContent=e.message;return;}
     status.textContent=result.count?fmt(result.count)+' of '+fmt(result.total)+' '+(result.total===1?'row':'rows')+' to review':'No flags across '+fmt(result.total)+' '+(result.total===1?'row':'rows');
     for (const x of result.results) {
@@ -168,9 +173,10 @@
     byId('exampleDownload').hidden=byId('worked').hidden=!demo;
     const suggested=api.columns(data.header);
     for (const control of [sku,price]) {
+      if (control===price && suggested.price===null) control.add(new Option('Choose a price column',''));
       control.add(new Option(control===sku?'Choose a column':'Skip price checks','-1'));
       data.header.forEach((h,i)=>control.add(new Option((i+1)+' · '+(h.trim().slice(0,85)||'Untitled'),String(i))));
-      control.value=String(suggested[control.id]);
+      control.value=String(suggested[control.id]??'');
     }
     workspace.hidden=false;
     update();
