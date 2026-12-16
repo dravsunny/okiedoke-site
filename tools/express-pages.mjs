@@ -181,14 +181,14 @@ ${extra}</body>
 </html>
 `;
 const catalogCheck = `<p class="check-promo"><a class="textlink" href="/express/catalog-checker/">Try the free product CSV checker <span aria-hidden="true">→</span></a><span>Spot repeated SKUs and conflicting prices in your browser. Your file stays on your device.</span></p>`;
+const batchScope = [
+  "Conversion only. PDFs need selectable text. Choose Standard for duplicate removal.",
+  "One file, one sheet. You confirm the repeats and prices. We return Excel or CSV with a change log.",
+  "Includes cleanup and a change log. Tell us how to join your files and which values to keep."
+];
 function batchInfo(index) {
-  const jobs = [
-    "Conversion only. PDFs need selectable text. Choose Standard for duplicate removal.",
-    "One file, one sheet. You confirm the repeats and prices. We return Excel or CSV with a change log.",
-    "Includes cleanup and a change log. Tell us how to join your files and which values to keep."
-  ];
   return `<div class="batch-info">
-        <p>${jobs[index]}</p>
+        <p>${esc(batchScope[index])}</p>
         <details><summary>${index ? 'Sample and file requirements' : 'File requirements'}</summary>
           ${index ? '<p>In our Standard example, we removed one confirmed repeat from eight rows. We flagged three of the seven remaining rows for price review.</p>' + sampleFiles : ''}<p>Use Excel, CSV or a PDF with selectable text. We use AI and automated quality checks. <a href="/terms.html#express">Express terms</a></p>
           <a class="textlink" href="#prepare">See what to send ↓</a>
@@ -200,11 +200,14 @@ function packages(svc, detailed=false) {
   return svc.pk.map(([name, price, days, items], i) => {
     const key = `${svc.id}-${tiers[i]}`;
     const link = LINKS[key];
+    const scope = svc.id === "data"
+      ? (detailed ? batchInfo(i) : `<p class="batch-info">${esc(batchScope[i])}</p>`)
+      : "";
     if (!link || new URL(link).origin !== "https://buy.stripe.com") throw new Error(`Invalid checkout for ${key}`);
     return `<article class="card" id="${key}">
       <h3>${esc(name)}</h3>
       <p class="price">$${price} <span>USD · ${esc(days)}</span></p>
-      ${list(items)}${detailed && svc.id==='data' ? '\n      '+batchInfo(i) : ''}
+      ${list(items)}${scope ? '\n      '+scope : ''}
       <a class="btn order" href="${esc(link)}" aria-label="Order ${esc(name)}, ${esc(PAGES[svc.id].short)}, $${price} USD on Stripe">Order ${esc(name)}</a>
     </article>`;
   }).join("\n");
@@ -292,7 +295,12 @@ const raw = store.slice(sourceStart, sourceEnd);
 const services = ["copy","data","excel","slides"].map(id => CATALOG.find(s => s.id === id));
 const directory = services.map(s => {
   const p = PAGES[s.id];
-  return `<a class="rowlink" href="/express/${p.slug}/"><h3>${esc(p.short)}</h3><p>${esc(s.blurb)}</p><span>From $${s.pk[0][1]} <span class="arrow" aria-hidden="true">↗</span></span></a>`;
+  const cleanup = s.id === "data";
+  const summary = cleanup
+    ? `${s.blurb} from $${dataPrices[0]}. Remove confirmed duplicates from $${dataPrices[1]}.`
+    : s.blurb;
+  const label = cleanup ? "Compare" : `From $${s.pk[0][1]}`;
+  return `<a class="rowlink" href="/express/${p.slug}/"><h3>${esc(p.short)}</h3><p>${esc(summary)}</p><span>${esc(label)} <span class="arrow" aria-hidden="true">↗</span></span></a>`;
 }).join("\n");
 const catalog = services.map(s => {
   const p = PAGES[s.id];

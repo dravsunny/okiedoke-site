@@ -40,7 +40,7 @@
 <section class="band directory" id="examples">
   <div class="section-top"><h2>What are you working on?</h2><p>Choose a service for a sample, a package finder and a brief you can reuse.</p></div>
   <a class="rowlink" href="/express/product-descriptions/"><h3>Product descriptions</h3><p>Listings for Shopify, Amazon or Etsy, in your brand voice.</p><span>From $25 <span class="arrow" aria-hidden="true">↗</span></span></a>
-<a class="rowlink" href="/express/data-cleanup/"><h3>Data cleanup</h3><p>PDF tables to Excel, duplicates removed, everything consistent.</p><span>From $25 <span class="arrow" aria-hidden="true">↗</span></span></a>
+<a class="rowlink" href="/express/data-cleanup/"><h3>Data cleanup</h3><p>Convert to Excel or CSV from $25. Remove confirmed duplicates from $60.</p><span>Compare <span class="arrow" aria-hidden="true">↗</span></span></a>
 <a class="rowlink" href="/express/excel/"><h3>Spreadsheets</h3><p>Formulas, dashboards and automations that do the work for you.</p><span>From $35 <span class="arrow" aria-hidden="true">↗</span></span></a>
 <a class="rowlink" href="/express/presentations/"><h3>Presentations</h3><p>PowerPoint or Google Slides decks built from your notes, document or old slides.</p><span>From $40 <span class="arrow" aria-hidden="true">↗</span></span></a>
 </section>
@@ -81,18 +81,21 @@
       <h3>Basic</h3>
       <p class="price">$25 <span>USD · 2 days</span></p>
       <ul><li>Up to 500 rows or 5 PDF pages</li><li>Converted to Excel or CSV</li><li>1 revision</li></ul>
+      <p class="batch-info">Conversion only. PDFs need selectable text. Choose Standard for duplicate removal.</p>
       <a class="btn order" href="https://buy.stripe.com/dRm6oI6Ce83V2sx0VMebu0i" aria-label="Order Basic, Data cleanup, $25 USD on Stripe">Order Basic</a>
     </article>
 <article class="card" id="data-standard">
       <h3>Standard</h3>
       <p class="price">$60 <span>USD · 3 days</span></p>
       <ul><li>Up to 3,000 rows or 25 PDF pages</li><li>Duplicates removed, consistent formatting</li><li>2 revisions</li></ul>
+      <p class="batch-info">One file, one sheet. You confirm the repeats and prices. We return Excel or CSV with a change log.</p>
       <a class="btn order" href="https://buy.stripe.com/8x27sM0dQbg76INfQGebu0j" aria-label="Order Standard, Data cleanup, $60 USD on Stripe">Order Standard</a>
     </article>
 <article class="card" id="data-premium">
       <h3>Premium</h3>
       <p class="price">$120 <span>USD · 4 days</span></p>
       <ul><li>Up to 10,000 rows or 60 PDF pages</li><li>Files merged, summary sheet</li><li>3 revisions</li></ul>
+      <p class="batch-info">Includes cleanup and a change log. Tell us how to join your files and which values to keep.</p>
       <a class="btn order" href="https://buy.stripe.com/5kQ28s5ya1Fx0kp33Uebu0k" aria-label="Order Premium, Data cleanup, $120 USD on Stripe">Order Premium</a>
     </article></div>
   </section>
@@ -161,7 +164,7 @@ const CATALOG = [
   ["Starter deck",40,"2 days",["Up to 8 slides","Clean, consistent design","1 revision"]],
   ["Business deck",90,"3 days",["Up to 15 slides","Charts, icons and a matching template","2 revisions"]],
   ["Full presentation",175,"4 days",["Up to 25 slides","Charts, speaker notes, reusable template","3 revisions"]]]},
- {id:"data", name:"Data cleanup and conversion", blurb:"PDF tables to Excel, duplicates removed, everything consistent.", pk:[
+ {id:"data", name:"Data cleanup and conversion", blurb:"Convert to Excel or CSV", pk:[
   ["Basic",25,"2 days",["Up to 500 rows or 5 PDF pages","Converted to Excel or CSV","1 revision"]],
   ["Standard",60,"3 days",["Up to 3,000 rows or 25 PDF pages","Duplicates removed, consistent formatting","2 revisions"]],
   ["Premium",120,"4 days",["Up to 10,000 rows or 60 PDF pages","Files merged, summary sheet","3 revisions"]]]},
