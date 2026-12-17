@@ -142,6 +142,11 @@
     const [whole, fraction='']=v.split(/[.,]/);
     return whole.replace(/^0+(?=\d)/,'')+'.'+fraction.padEnd(2,'0');
   }
+  // For spotting similar spellings only. An equal hint never proves identity.
+  function skuHint(id) {
+    const cleaned=id.normalize('NFKC').replace(/[\u200b-\u200d\u2060\ufeff]/g,'').toUpperCase();
+    return /^\d+$/.test(cleaned)?cleaned.replace(/^0+(?=\d)/,''):cleaned;
+  }
   function inspect(table, sku, price=-1) {
     const valid = i=>Number.isInteger(i) && i>=0 && i<table.header.length;
     if (!valid(sku)) throw Error('Choose the column that holds your SKUs.');
@@ -169,8 +174,7 @@
       if (money==='0.00') flag(n,'zero');
       if (!id) continue;
       // A hint, never a join key. Ignore padding only on all-numeric codes.
-      const cleaned=id.normalize('NFKC').replace(/[\u200b-\u200d\u2060\ufeff]/g,'').toUpperCase();
-      const loose=/^\d+$/.test(cleaned)?cleaned.replace(/^0+(?=\d)/,''):cleaned;
+      const loose=skuHint(id);
       if (!similar.has(loose)) similar.set(loose,new Set());
       similar.get(loose).add(id);
       if (id!==id.replace(/[\u200b-\u200d\u2060\ufeff]/g,'')) flag(n,'lookalike');
@@ -318,7 +322,7 @@
       ...r.results.map(x=>x.title+' · '+x.refs.length+' records')
     ].join('\r\n');
   }
-  const api=Object.freeze({sample,limit,parse,columns,inspect,report,brief,route,question,formatQuestion});
+  const api=Object.freeze({sample,limit,parse,columns,inspect,report,brief,route,question,formatQuestion,amount,skuHint});
   if (typeof module!=='undefined' && module.exports) module.exports=api;
   else window.CatalogCheck=api;
 })();

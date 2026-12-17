@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Compare two supplier price lists by SKU | Free CSV checker | Okiedoke</title>
+<meta name="description" content="Compare two CSV files by SKU. See which prices rose or fell, which codes appear in only one list and which matches need review. Free, in your browser. No upload.">
+<link rel="canonical" href="https://okiedoke.design/express/catalog-checker/compare/">
+<meta property="og:title" content="What changed in your supplier’s price list?">
+<meta property="og:description" content="Compare two CSV files by SKU, try the sample lists or download a private review sheet. No upload or sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://okiedoke.design/express/catalog-checker/compare/">
+<meta property="og:image" content="https://okiedoke.design/assets/catalog-checker.jpg">
+<meta property="og:image:alt" content="One mug, SKU 00107, at two prices.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/studio.css">
+<link rel="stylesheet" href="/assets/price-compare.css">
+<script defer src="/assets/catalog-engine.js?v=compare1"></script>
+<script defer src="/assets/price-compare.js"></script>
+<script defer src="/assets/price-lists.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast wrap">
+  <a class="mark" href="/"><img src="/logo.svg" alt="" width="40" height="40">Okiedoke</a>
+  <nav class="menu" aria-label="Main"><a href="/express/catalog-checker/">Check one CSV</a><a href="#guide">How it works</a></nav>
+</header>
+<main id="main">
+  <section class="intro wrap" aria-labelledby="headline">
+    <div>
+      <p class="label">Free supplier CSV comparison</p>
+      <h1 id="headline">What changed in your price list?</h1>
+      <p class="summary">Match two lists by SKU. Find price changes, codes that appear in only one list and matches that need a closer look.</p>
+      <div class="actions" hidden id="start">
+        <a class="button" href="#lists" id="choose">Compare my lists <span aria-hidden="true">↓</span></a>
+        <button type="button" class="textlink" id="sample">Try the example</button>
+      </div>
+      <p class="small">Both files stay in this tab. No upload, account or store access.</p>
+      <noscript><p>Enable JavaScript to compare files, or <a href="#guide">check the lists by hand</a>.</p></noscript>
+    </div>
+    <figure class="example">
+      <svg aria-hidden="true" viewBox="0 0 430 125" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 73C-9 4 98-3 166 37S286 59 312 32S404-16 408 38C412 67 387 84 367 75" stroke-width="4"/>
+        <g transform="rotate(-7 125 71)" stroke-width="5">
+          <path fill="#fffef9" d="M50 24H179Q189 24 189 34V99Q189 109 179 109H50L12 66Z"/>
+          <circle cx="44" cy="66" r="7" fill="#c7dfd0"/>
+          <text x="69" y="79" fill="currentColor" stroke="none">$18</text>
+          <path d="M70 90L157 48" stroke="#bb4329" stroke-width="6"/>
+        </g>
+        <path d="M201 66H231L219 54M231 66L219 78" stroke-width="5"/>
+        <g transform="rotate(6 318 71)" stroke-width="5">
+          <path fill="#ffbf59" d="M251 24H380L418 66L380 109H251Q241 109 241 99V34Q241 24 251 24Z"/>
+          <circle cx="384" cy="66" r="7" fill="#c7dfd0"/>
+          <text x="271" y="79" fill="currentColor" stroke="none">$16</text>
+        </g>
+      </svg>
+      <figcaption>Example <span>Same supplier · USD</span></figcaption>
+      <table>
+        <thead><tr><th scope="col">SKU</th><th scope="col">Earlier</th><th scope="col">New</th><th scope="col">Price</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">00107</th><td>$18</td><td>$16</td><td>Fell</td></tr>
+          <tr><th scope="row">BK-40</th><td>$14</td><td>$17</td><td>Rose</td></tr>
+          <tr><th scope="row">PN-05</th><td>$3.50</td><td>$3.50</td><td>Same</td></tr>
+        </tbody>
+      </table>
+    </figure>
+  </section>
+
+  <section class="workspace wrap" id="lists" hidden aria-labelledby="list-title">
+    <div class="section-top">
+      <h2 id="list-title" tabindex="-1">Choose your lists</h2>
+      <button type="button" class="textlink" id="clear" hidden>Clear both lists</button>
+    </div>
+    <p class="soft">Use the same supplier and price type. Include a header row in each file. Keep product codes as text to preserve leading zeros.</p>
+    <p class="small">Each list can contain up to 10,000 data rows and 5 MiB of UTF-8 text. Use commas, semicolons or tabs.</p>
+    <div class="inputs">
+      <section class="list" id="earlier" aria-labelledby="earlier-label">
+        <h3 id="earlier-label">Earlier list</h3>
+        <div class="source">
+          <label for="earlier-file">Choose the earlier file</label>
+          <input type="file" id="earlier-file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain">
+          <details><summary>Or paste earlier rows</summary>
+            <label for="earlier-rows">Earlier rows with headings</label>
+            <textarea id="earlier-rows" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" rows="4" placeholder="SKU,Price&#10;00107,18.00"></textarea>
+            <button type="button" class="button ink read">Use earlier rows</button>
+          </details>
+        </div>
+        <p role="status" class="state small"></p>
+        <div class="fields" hidden>
+          <div><label for="earlier-sku">Earlier SKU</label><select id="earlier-sku" autocomplete="off"></select></div>
+          <div><label for="earlier-price">Earlier price</label><select id="earlier-price" autocomplete="off"></select></div>
+          <button type="button" class="textlink replace">Replace earlier list</button>
+        </div>
+        <p class="problem" tabindex="-1" role="alert"></p>
+      </section>
+      <section class="list" id="new" aria-labelledby="new-label">
+        <h3 id="new-label">New list</h3>
+        <div class="source">
+          <label for="new-file">Choose the new file</label>
+          <input type="file" id="new-file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain">
+          <details><summary>Or paste new rows</summary>
+            <label for="new-rows">New rows with headings</label>
+            <textarea id="new-rows" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" rows="4" placeholder="SKU,Price&#10;00107,16.00"></textarea>
+            <button type="button" class="button ink read">Use new rows</button>
+          </details>
+        </div>
+        <p role="status" class="state small"></p>
+        <div class="fields" hidden>
+          <div><label for="new-sku">New SKU</label><select id="new-sku" autocomplete="off"></select></div>
+          <div><label for="new-price">New price</label><select id="new-price" autocomplete="off"></select></div>
+          <button type="button" class="textlink replace">Replace new list</button>
+        </div>
+        <p class="problem" tabindex="-1" role="alert"></p>
+      </section>
+    </div>
+    <div id="ready" hidden>
+      <label class="check"><input type="checkbox" id="same" autocomplete="off"> I checked that both price columns use the same currency, unit and price type.</label>
+      <button class="button" type="button" id="run">Compare prices</button>
+      <p id="problem" class="problem" role="alert" tabindex="-1"></p>
+    </div>
+  </section>
+
+  <section id="output" class="results wrap" aria-labelledby="result-title" hidden>
+    <p id="result-label" class="label"></p>
+    <div class="section-top">
+      <h2 id="result-title" tabindex="-1">Price changes</h2>
+      <button type="button" class="textlink" id="again"></button>
+    </div>
+    <dl class="counts" id="counts"></dl>
+    <p class="soft" id="guide-result"></p>
+    <div class="tools">
+      <label for="filter">Show
+        <select id="filter" autocomplete="off">
+          <option value="all">All groups</option>
+          <option value="changed">Price changes</option>
+          <option value="hold">Needs review</option>
+          <option value="added">New list only</option>
+          <option value="absent">Earlier list only</option>
+          <option value="same">Same price</option>
+        </select>
+      </label>
+      <label class="check"><input id="values" type="checkbox" autocomplete="off"> Show matched SKUs and prices on this screen</label>
+    </div>
+    <p class="small">#1 is the header in each list. Count empty records. A quoted line break stays in the same record.</p>
+    <table class="rows" aria-label="Comparison by record number">
+      <thead><tr><th scope="col">Result</th><th scope="col">Earlier record</th><th scope="col">New record</th></tr></thead>
+      <tbody id="matches"></tbody>
+    </table>
+    <div class="pages">
+      <p id="range" role="status"></p>
+      <div><button type="button" id="previous" class="textlink">Previous</button><button type="button" id="next" class="textlink">Next</button></div>
+    </div>
+    <div class="actions">
+      <button id="save" class="button ink" type="button">Save review sheet (.txt)</button>
+      <a class="textlink" href="#guide">How to read these results</a>
+    </div>
+    <p class="small">The sheet includes all groups, record numbers and column positions. It leaves out file names, headings, SKUs and prices.</p>
+    <div id="help" hidden>
+      <h3>Need one combined file?</h3>
+      <p id="fit"></p>
+      <a id="scope" class="textlink" target="_blank" rel="noopener noreferrer"></a>
+    </div>
+  </section>
+
+  <section id="guide" class="band split tinted" aria-labelledby="guide-title">
+    <div><p class="label">Before you import</p><h2 id="guide-title">Read the differences</h2>
+      <p>Keep both originals. Check each changed price against the product variant, pack size, tax and effective date. The comparison never edits a file or updates your store.</p>
+      <p>Checking just one file? <a href="/express/catalog-checker/">Find duplicate SKUs and missing prices</a>.</p>
+    </div>
+    <div>
+      <details open><summary>What counts as a match?</summary><p>Compare the previous list with the new one using one code column and one price column in each. Match a code only when it appears once per list and agrees exactly. Check similar spellings, repeated codes, stray spaces and empty cells first. A price change means the two selected numbers differ. It doesn’t decide which one is correct.</p></details>
+      <details><summary>Why does a group need review?</summary><p>Each group gathers record numbers that may refer to the same code. For example, 00107 and 107 might be different products. Reused codes can belong to different sizes or locations. A blank SKU gets its own review entry. Resolve the first issue shown and run the comparison again.</p></details>
+      <details><summary>What if a code appears in only one list?</summary><p>Check whether your export used a different filter or the supplier changed a product code. Confirm the item’s status with the supplier before adding or removing anything.</p></details>
+      <details><summary>How are prices read?</summary><p>Use one currency and up to two decimal places. A leading $, £ or € is optional. The checker reads 1,200.00 as 1200 and 3,50 as 3.50. It holds ambiguous amounts such as 1,200, negative prices, zero and blank cells for review. If one list contains both sale and regular prices, choose the column to compare.</p></details>
+      <details><summary>What happens next time?</summary><p>Save the review sheet before leaving. Keep the new supplier list on your device. When the next one arrives, choose today’s file as the earlier list and compare again. Closing this page clears both lists from the checker.</p></details>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <a class="mark" href="/"><img src="/logo.svg" width="32" height="32" alt="">Okiedoke</a>
+  <span>Okiedoke Studios · New Jersey, USA</span>
+  <nav class="links" aria-label="Footer"><a href="/express/">All services</a><a href="/terms.html#express">Terms</a><a href="/privacy.html">Privacy</a></nav>
+</footer>
+</body>
+</html>
