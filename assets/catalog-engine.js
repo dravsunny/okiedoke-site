@@ -213,14 +213,23 @@
       if (matches[code]?.length>1) finding.groups=matches[code].sort((a,b)=>a[0]-b[0]);
       results.push(finding);
     }
-    return {total:table.rows.length, empty:table.empty, count:flagged.size, checksPrice:price!==-1, results,orderNote:table.orderNote};
+    // Use the same one-based positions as the two selectors. Header text and
+    // the file name must never be copied into a report or a worksheet.
+    return {total:table.rows.length, empty:table.empty, count:flagged.size, checksPrice:price!==-1,
+      skuColumn:sku+1,priceColumn:price===-1?null:price+1,results,orderNote:table.orderNote};
+  }
+  function checkedColumns(r) {
+    return 'This check used column '+r.skuColumn+' for SKUs'+
+      (r.checksPrice?' and column '+r.priceColumn+' for prices.':'. Price checks were skipped.')+
+      ' Count from 1 at the left of the file or pasted table you checked. Positions may differ in other sheets.';
   }
   function report(r) {
     const lines=[
       'OKIEDOKE   /   PRODUCT CSV REVIEW',
       r.total+' data rows, '+r.count+' to review. Empty lines skipped: '+r.empty+'.',
+      checkedColumns(r),
       'SKU comparison is case-sensitive after trimming outside spaces.',
-      r.checksPrice?'Prices compared as written, without currency or unit conversion.':'Price checks were skipped.',
+      ...(r.checksPrice?['Prices compared as written, without currency or unit conversion.']:[]),
       'Record 1 is the header. A quoted line break stays inside its record.',
       'Checks are limited. This is not an approval to import, merge or delete.',
       ''
@@ -295,6 +304,7 @@
       'Keep the original Express order subject and send from your checkout email. No sensitive information or account access.',
       'Aim for 14 MB or less across all attachments. Ask about larger files before paying, without sending the files.',
       '', 'Source: Okiedoke catalog checker. This file: '+r.total+' data rows, '+r.count+' flagged.',
+      checkedColumns(r),
       combinedCount?'I have multiple files or sheets. Total data rows across all files: '+combinedCount:'One file. Total rows including any other sheets: ____',
       'What I want changed: ____',
       'Which column or combination of columns identifies the same item: ____',

@@ -179,6 +179,34 @@ test('blank optional sale prices do not hide a regular-price conflict in either 
     assert.deepEqual(flags(skipped),{shared:[100,101]});
   }
 });
+test('the private downloads distinguish identical flags on two price columns without copying headers',()=>{
+  const t=e.parse('Private price A,Supplier code,Private price B\n781.55,WB-021,541.99\n802.77,WB-021,645.88\n313.57,PK-680,172.77\n313.57,PK-680,172.77','winter-warehouse.csv');
+  const first=e.inspect(t,1,0), last=e.inspect(t,1,2);
+  assert.deepEqual(flags(first),{duplicate:[4,5],conflict:[2,3]});
+  assert.deepEqual(flags(last),flags(first));
+  for(const render of [e.report,r=>e.brief(r,null),r=>e.brief(r,22)]){
+    assert.match(render(first),/column 2 for SKUs and column 1 for prices/);
+    assert.match(render(last),/column 2 for SKUs and column 3 for prices/);
+    for(const result of [first,last]){
+      assert.match(render(result),/file or pasted table you checked/);
+      assert.doesNotMatch(render(result),/private price|supplier code|WB-021|PK-680|winter-warehouse|781\.55|645\.88/i);
+    }
+  }
+  assert.equal(e.route(first),'standard');
+  assert.equal(e.route(last),'standard');
+  assert.equal(e.question(first,null,2),e.question(last,null,2));
+  assert.doesNotMatch(e.question(first,null,2),/column|supplier code|private price|WB-021|781\.55/i);
+});
+test('skipping prices leaves the SKU position visible even at the last supported column',()=>{
+  const csv='Price,'.repeat(249)+'SKU\n'+'9,'.repeat(249)+'001A\n'+'9,'.repeat(249)+'001A';
+  const skipped=check(csv,249,-1);
+  assert.equal(skipped.priceColumn,null);
+  for(const text of [e.report(skipped),e.brief(skipped,null)]){
+    assert.match(text,/column 250 for SKUs\. Price checks were skipped\./);
+    assert.equal(text.match(/Price checks were skipped/g).length,1);
+    assert.doesNotMatch(text,/column 0 |for prices|001A|undefined|null/);
+  }
+});
 test('quotes, BOM, embedded CRLF, escaped punctuation and empty lines',()=>{
   const t=e.parse('\ufeffSKU,Name,Price\r\n"0003","One, ""two""\r\nthree",12\r\n\r\n0004,next,14\n');
   assert.deepEqual(t.rows,[{n:2,cells:['0003','One, "two"\r\nthree','12']},{n:4,cells:['0004','next','14']}]);
