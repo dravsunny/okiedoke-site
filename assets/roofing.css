@@ -29,6 +29,10 @@
 .offer ul{padding-left:22px;margin:22px 0}
 .offer li+li,#tour li+li{margin-top:10px}
 .offer .small{margin-top:16px;overflow-wrap:anywhere}
+#handoff{margin-top:24px;max-width:44ch}
+#handoff select{margin-top:8px}
+#advice{margin-top:12px}
+#mismatch{padding:12px 16px;border-left:3px solid var(--green);background:var(--white)}
 @media(max-width:790px){
  .mast .menu a[href="#faq"]{display:none}
  .banner h1{font-size:clamp(39px,10vw,65px)}

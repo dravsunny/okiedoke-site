@@ -12,7 +12,6 @@
 <meta property="og:description" content="Try a sample request with Lead Catcher. No email or sign-up required.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://okiedoke.design/lead-catcher/">
-<meta property="og:type" content="website">
 <meta property="og:image" content="https://okiedoke.design/assets/roofing-demo.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,7 +21,9 @@
 <link rel="preload" href="/assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/studio.css">
 <link rel="stylesheet" href="/assets/roofing.css">
+<link rel="stylesheet" href="/assets/brief.css">
 <script defer src="/assets/roofing.js"></script>
+<script defer src="/assets/brief.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -32,7 +33,7 @@
   <div class="banner-copy">
     <p class="label">Lead Catcher · US roofing pilot</p>
     <h1>On a roof when a quote request comes in?</h1>
-    <p>Give homeowners a quick email acknowledgement. Get the job details in your inbox. Mark the request contacted to stop the two-day follow-up.</p>
+    <p>See who’s waiting for a callback. Lead Catcher emails you the job details and can follow up once if a request stays open for two days.</p>
     <div class="actions"><a class="button" href="#demo">Try a sample request <span aria-hidden="true">↓</span></a><a class="textlink" href="#pilot">Check pilot fit</a></div>
     <p class="small">Five US roofing businesses · Free for 30 days, then $29 USD a month unless you cancel.</p>
   </div>
@@ -78,7 +79,7 @@
     <ol id="tour">
       <li>A homeowner asks for an estimate using your button.</li>
       <li>Lead Catcher acknowledges the request in your business name and emails you the details.</li>
-      <li>Reply to the homeowner and mark the request contacted. If you leave it open, a single follow-up can go out two days later during business hours.</li>
+      <li>Open the private request, email or call the homeowner, then mark it contacted. If you leave it open, one follow-up can go out after two days during business hours.</li>
       <li>See activity in your weekly email summary.</li>
     </ol>
   </div>
@@ -87,8 +88,20 @@
   <div>
     <p class="label">30-day pilot</p>
     <h2>Is your crew a fit?</h2>
-    <p>Lead Catcher handles requests you already receive. It doesn’t supply leads or send text messages.</p>
-    <p>We’re inviting five US roofing businesses. The pilot includes a request page, a button for your website, emails and a Monday summary. We may share anonymous pilot results.</p>
+    <p>Lead Catcher helps you respond to requests you already receive. It doesn’t supply leads or send text messages.</p>
+    <p>Five US roofing businesses can try a request page, a website button, email alerts and a Monday summary. We may share anonymous pilot results.</p>
+    <div id="handoff" hidden>
+      <label for="responder">Who handles callbacks today? <span class="small">(optional)</span></label>
+      <select id="responder">
+        <option value="">Choose what fits your crew</option>
+        <option value="owner">I handle them myself</option>
+        <option value="office">Someone in the office</option>
+        <option value="shared">We take turns</option>
+        <option value="unassigned">We haven’t decided</option>
+        <option value="prospects">We need new leads</option>
+      </select>
+      <p id="advice" class="small" role="status"></p>
+    </div>
   </div>
   <div class="offer">
     <h3>Free for 30 days</h3><p>Then <b>$29 USD a month</b> unless you cancel. Asking about a place creates no account or charge.</p>
@@ -97,16 +110,26 @@
       <li>You can put a button on your website and regularly check the replies.</li>
       <li>You can join a 15-minute setup call and mark requests contacted.</li>
     </ul>
-    <a class="button" href="mailto:hello@okiedoke.design?subject=Lead%20Catcher%20roofing%20pilot&amp;body=Hi%20Okiedoke%2C%0D%0A%0D%0APlease%20check%20availability%20for%20the%20US%20roofing%20pilot%20and%20confirm%20the%20start%20date%20and%20cancellation%20steps.%0D%0A%0D%0ABusiness%20and%20state%0D%0AWebsite%0D%0ARough%20number%20of%20online%20estimate%20requests%20each%20week%0D%0AGood%20times%20for%20a%2015-minute%20setup%20call%20and%20time%20zone%0D%0A">Ask about a pilot spot <span aria-hidden="true">↗</span></a>
-    <p class="small">Opens an email draft to <a href="mailto:hello@okiedoke.design">hello@okiedoke.design</a>. Leave out homeowner details. We’ll confirm availability first.</p>
+    <div id="ask">
+      <a id="brief" class="button" href="mailto:hello@okiedoke.design?subject=Lead%20Catcher%20roofing%20pilot&amp;body=Please%20confirm%20pilot%20availability%2C%20dates%20and%20how%20to%20cancel.%0D%0A%0D%0ABusiness%20and%20state%0D%0AWebsite%0D%0AWho%20handles%20callbacks%0D%0A">Ask about a pilot spot <span aria-hidden="true">↗</span></a>
+      <p class="small">Opens a draft to <a href="mailto:hello@okiedoke.design">hello@okiedoke.design</a>. Leave out homeowner details. We’ll confirm availability first.</p>
+      <details id="draft" hidden>
+        <summary>Use webmail or copy your question</summary>
+        <p class="small">Email subject<br><strong id="draft-subject"></strong></p>
+        <label for="draft-body">Your draft</label>
+        <textarea id="draft-body" rows="8" readonly></textarea>
+        <div class="draft-actions"><button type="button" class="textlink" id="copy-draft">Copy draft</button><span class="small" id="copy-result" role="status"></span></div>
+      </details>
+    </div>
+    <p id="mismatch" hidden>Looking for new customers? This pilot helps with callbacks after a homeowner contacts you. It won’t generate new requests.</p>
   </div>
 </section>
 <section class="band split tinted" id="faq">
   <h2>Before you join</h2>
   <div>
     <details><summary>What does the homeowner get?</summary><p>An email acknowledgement in your business name. Replies go to you. This is a request for an estimate, with no appointment or price promised.</p></details>
-    <details><summary>Does replying stop the follow-up?</summary><p>Open the request in your alert and mark it contacted after you reply. That step stops the follow-up. Otherwise one follow-up can go out after two days between 9 am and 7 pm local time, subject to sending limits and opt-outs.</p></details>
-    <details><summary>What happens when we finish a job?</summary><p>Mark it done only after the work is complete. If you’ve connected a Google review link, that action can send the customer a review request.</p></details>
+    <details><summary>Does replying stop the follow-up?</summary><p>Keep the owner alert private. Open the request to start a fresh email or call. After you respond, mark it contacted to stop a pending follow-up. Otherwise one follow-up can go out after 48 hours between 9 am and 7 pm in your business’s time zone. Sending limits and opt-outs apply.</p></details>
+    <details><summary>What happens when we finish a job?</summary><p>Choose “Job done” to close the job without email. If you’ve connected a Google review link and email is allowed, you can choose “Job done and request a review” to ask the homeowner once.</p></details>
     <details><summary>How do I check dates or cancel?</summary><p>Ask <a href="mailto:hello@okiedoke.design?subject=Lead%20Catcher%20pilot">hello@okiedoke.design</a> to confirm the trial dates and cancellation process before you start. The first 30 days are free. The price after that is $29 USD a month unless you cancel.</p></details>
     <details><summary>Do I need a website care plan?</summary><p>No. The roofing pilot is separate from our <a href="/#estimate">custom website and managed automation services</a>.</p></details>
   </div>

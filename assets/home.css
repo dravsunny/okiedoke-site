@@ -14,7 +14,9 @@
 .worklist p strong{color:var(--ink);font-weight:600}
 .worklist .textlink{margin-top:auto}
 #options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:20px}
-#options label:first-child{grid-column:1/-1}
+#options label:first-child,#options label:last-child{grid-column:1/-1}
+.related{border-left:3px solid var(--green);margin-top:24px;padding-left:16px;max-width:42ch}
+.related a{font-weight:600;color:var(--green)}
 .estimate dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--rule);padding:10px 0}
 .estimate dd{white-space:nowrap;font-weight:600}
 .estimate .total{color:var(--green);font-size:clamp(18px,1.6vw,24px);font-weight:600}

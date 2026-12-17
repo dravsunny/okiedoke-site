@@ -27,6 +27,7 @@
     AUD: { website: 750, managed: 1100, basic: 149, web: 299, growth: 599 }
   };
   const project = byId('project'), market = byId('market'), plan = byId('plan');
+  const goal = byId('goal');
   function estimate() {
     const prices = rates[market.value];
     const setup = prices[project.value], care = prices[plan.value];
@@ -35,14 +36,19 @@
     byId('deposit').textContent = money(setup / 2);
     byId('monthly').textContent = money(care);
     byId('total').textContent = money(setup + 6 * care);
+    const managed = project.value === 'managed';
+    byId('website-guide').hidden = managed || market.value !== 'USD';
+    byId('pilot-option').hidden = !managed || market.value !== 'USD';
     const body = [
       'Hello Okiedoke,', '',
-      'Please confirm the scope and price for ' + project.selectedOptions[0].text + ' with ' + plan.selectedOptions[0].text + '.',
-      'Estimated base cost is ' + money(setup) + ' plus ' + money(care) + ' per month for at least six months.',
-      'Estimated deposit ' + money(setup / 2) + ' (part of setup). Six-month minimum ' + money(setup + 6 * care) + ' before taxes or extras.', '',
-      'My business and location', '', 'Current website, if any', '', 'What I need customers to be able to do', '', 'My preferred timing'
+      'Could you confirm the scope and cost of ' + (managed ? 'Managed Lead Catcher' : 'a business website') + ' with ' + plan.selectedOptions[0].text + '?',
+      goal.value ? 'I want customers to be able to ' + goal.selectedOptions[0].text.toLowerCase() + '.' : 'I’d like help choosing how customers should get in touch.',
+      '', 'My business and location', '', 'Current website, if any', '',
+      managed ? 'Who handles requests today' : 'What I’d like to change', '',
+      'My estimate includes ' + money(setup) + ' for setup, with a ' + money(setup / 2) + ' deposit, plus ' + money(care) + ' per month for at least six months.',
+      'Six-month minimum ' + money(setup + 6 * care) + ' before taxes or extras.'
     ].join('\r\n');
-    byId('brief').href = 'mailto:hello@okiedoke.design?subject=New%20project&body=' + encodeURIComponent(body);
+    byId('brief').href = 'mailto:hello@okiedoke.design?subject=' + encodeURIComponent('New project - ' + project.selectedOptions[0].text) + '&body=' + encodeURIComponent(body);
   }
   byId('options').addEventListener('change', estimate);
   document.querySelectorAll('[data-project], [data-care]').forEach(link => {
@@ -53,5 +59,6 @@
     });
   });
   estimate();
+  window.addEventListener('pageshow', estimate);
   byId('options').hidden = false;
 })();

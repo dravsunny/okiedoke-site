@@ -1,0 +1,6 @@
+#draft{margin-top:20px}
+#draft summary{padding-block:12px;color:var(--green)}
+#draft label{font-size:16px}
+#draft-body{margin-top:8px;font-size:16px;line-height:1.5;resize:vertical}
+.draft-actions{display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap;padding:4px 0 12px}
+#draft .draft-actions .small{margin:0}
