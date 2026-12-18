@@ -127,7 +127,15 @@ test('the comparison is local and the live checker has a first-party discoverabl
   assert.doesNotMatch(html,/<form\b|<iframe\b|<script[^>]+src="https?:/i);
   assert.doesNotMatch(read('assets/price-lists.js')+read('assets/price-compare.js'),
     /innerHTML|sessionStorage|localStorage|indexedDB|navigator\.|fetch\(|XMLHttpRequest|document\.cookie|buy\.stripe\.com/i);
-  assert.match(read('express/catalog-checker/index.html'),/href="\/express\/catalog-checker\/compare\/"/);
+  const checker=read('express/catalog-checker/index.html');
+  const destination='href="/express/catalog-checker/compare/"';
+  const result=checker.slice(checker.indexOf('id="detail"'),checker.indexOf('id="findings"'));
+  assert.ok(result.includes(destination+' target="_blank" rel="noopener noreferrer"'));
+  for(const page of ['express/index.html','express/data-cleanup/index.html','guides/duplicate-sku-prices/index.html']){
+    const source=read(page);
+    assert.ok(source.includes(destination),page);
+    assert.match(source,/href="\/express\/catalog-checker\/(?:#example)?"/,page);
+  }
   assert.ok(read('sitemap.xml').includes('<loc>https://okiedoke.design/express/catalog-checker/compare/</loc>'));
   assert.ok(read('express/data-cleanup/index.html').includes('id="data-premium"'));
 });

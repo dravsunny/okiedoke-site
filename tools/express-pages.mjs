@@ -198,6 +198,7 @@ ${extra}</body>
 </html>
 `;
 const catalogCheck = `<p class="check-promo"><a class="textlink" href="/express/catalog-checker/">Try the free product CSV checker <span aria-hidden="true">→</span></a><span>Spot repeated SKUs and conflicting prices in your browser. Your file stays on your device.</span></p>`;
+const catalogTools = `<p class="check-promo"><span>Free CSV tools · Files stay in your browser</span><a class="textlink" href="/express/catalog-checker/">Check one file for duplicates <span aria-hidden="true">→</span></a><a class="textlink" href="/express/catalog-checker/compare/">Compare two price lists by SKU <span aria-hidden="true">→</span></a></p>`;
 const batchScope = [
   "Conversion only. PDFs need selectable text. Choose Standard for duplicate removal.",
   "One file, one sheet. You confirm the repeats and prices. We return Excel or CSV with a change log.",
@@ -283,7 +284,7 @@ for (const svc of CATALOG) {
   </div>
   ${sample(svc)}
 </section>
-${['data','copy'].includes(svc.id) ? catalogCheck+'\n' : ''}${finder(svc)}
+${svc.id === 'data' ? catalogTools+'\n' : svc.id === 'copy' ? catalogCheck+'\n' : ''}${finder(svc)}
 <section class="band tinted" id="packages">
   <div class="section-top"><h2>Packages</h2><p>One payment through Stripe. The clock starts when we have your files and instructions.</p></div>
   ${requirements(svc.id)}
@@ -342,7 +343,7 @@ const index = frame("Okiedoke Express | Spreadsheets, slides, clean data and pro
   </div>
   <figure class="hero-art"><img src="/assets/desk.svg" width="780" height="620" fetchpriority="high" alt="A blue mug, pencil and printed charts on the studio desk."></figure>
 </section>
-${catalogCheck}
+${catalogTools}
 <section class="band directory" id="examples">
   <div class="section-top"><h2>What are you working on?</h2><p>Choose a service for a sample, a package finder and a brief you can reuse.</p></div>
   ${directory}
@@ -362,7 +363,7 @@ ${raw}
 `);
 fs.writeFileSync(path.join(root, "express/index.html"),index);
 
-const pages = [`${BASE}/`, `${BASE}/express/`, ...written, `${BASE}/express/catalog-checker/`, `${BASE}/lead-catcher/`, `${BASE}/terms.html`, `${BASE}/privacy.html`];
+const pages = [`${BASE}/`, `${BASE}/express/`, ...written, `${BASE}/express/catalog-checker/`, `${BASE}/express/catalog-checker/compare/`, `${BASE}/lead-catcher/`, `${BASE}/terms.html`, `${BASE}/privacy.html`];
 const sitemap = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8");
 for (const url of pages) {
   if (!sitemap.includes(`<loc>${url}</loc>`)) throw new Error(`Add ${url} to the shared sitemap`);
