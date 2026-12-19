@@ -146,7 +146,13 @@ const steps = `<ol class="steps">
 </ol>`;
 const rules = `<p class="small conditions">Delivery starts when we have your files and instructions. We use AI and automated checks. A person reviews work that fails those checks. If we can’t deliver, you get a full refund. <a href="/terms.html#express">Express terms</a></p>`;
 const questions = `<section class="band split" id="faq"><h2>Common questions</h2><div>${FAQ.map(([q,a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></section>`;
-const requirements = (service='file') => `<p class="small warning"><strong>Aim for 14 MB or less across all attachments.</strong> Email encoding adds size and counts toward the 20 MiB message limit. <a href="mailto:hello@okiedoke.design?subject=${encodeURIComponent('Express · '+service+' scope')}">Ask about larger files before paying</a> without attaching them.<br>Use only material you can share. No schoolwork, health records, ID numbers, bank or card details, passwords or other sensitive data.</p>`;
+function requirements(service='file') {
+  const subject = `Express · ${service} scope`;
+  return `<p class="small warning" id="file-limits" tabindex="-1"><strong>One order email can hold up to 20 attachments.</strong> Your package may cover fewer files. Aim for 14 MB or less in total. Email encoding counts toward the 20 MiB message limit.<br>
+    <a href="mailto:hello@okiedoke.design?subject=${encodeURIComponent(subject)}">Ask about more or larger files before paying</a>. Send only the file count, types and total size. Leave out attachments.<br>
+    Using webmail? Email <strong>hello@okiedoke.design</strong> with the subject <strong>${esc(subject)}</strong>.<br>
+    Use only material you can share. No schoolwork, health records, ID numbers, bank or card details, passwords or other sensitive data.</p>`;
+}
 const nav = `<a class="skip" href="#main">Skip to content</a>
 <header class="mast wrap"><a class="mark" href="/"><img src="/logo.svg" width="40" height="40" alt="">Okiedoke</a>
 <nav class="menu" aria-label="Main"><a href="/express/">Express</a><a href="#faq">Questions</a><a class="button ink" href="#packages">See prices</a></nav></header>`;
@@ -215,7 +221,7 @@ function batchInfo(index) {
           ${index === 1 ? '<p>In our Standard example, we removed one confirmed repeat from eight rows. We flagged three of the seven remaining rows for price review.</p>' + sampleFiles : ''}<p>Use Excel, CSV or a PDF with selectable text. We use AI and automated quality checks. <a href="/terms.html#express">Express terms</a></p>
           <a class="textlink" href="#prepare">See what to send ↓</a>
         </details>
-        <p class="small">After payment, aim for 14 MB or less in attachments. No sensitive data. Delivery starts once we have your files and instructions.</p>
+        <p class="small"><a href="#file-limits">Check email limits before paying</a>. Aim for 14 MB or less in attachments. No sensitive data. Delivery starts once we have your files and instructions.</p>
       </div>`;
 }
 function packages(svc, detailed=false) {

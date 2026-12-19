@@ -60,6 +60,33 @@ async function checkCopy(p){
 async function fits(p){
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'page overflows');
 }
+test('all Express package pages show the attachment limit and the same question in webmail',async t=>{
+  const pages={'':'file','data-cleanup/':'data','excel/':'excel','presentations/':'slides','product-descriptions/':'copy'};
+  for(const [slug,service] of Object.entries(pages)){
+    const p=await pageFor(t,'/express/'+slug,320,false);
+    const warning=p.locator('#file-limits'), link=warning.locator('a');
+    assert.ok(await warning.isVisible());
+    assert.match(await warning.innerText(),/20 attachments.*package may cover fewer files.*14 MB.*20 MiB/);
+    assert.match(await warning.innerText(),/before paying.*file count, types and total size.*Leave out attachments/);
+    const url=new URL(await link.getAttribute('href'));
+    assert.equal(url.protocol,'mailto:');
+    assert.equal(url.pathname,'hello@okiedoke.design');
+    assert.deepEqual([...url.searchParams],[['subject','Express · '+service+' scope']]);
+    assert.deepEqual((await warning.locator('strong').allTextContents()).slice(1),[url.pathname,url.searchParams.get('subject')]);
+    assert.ok(await p.evaluate(()=>!!(document.querySelector('#file-limits').compareDocumentPosition(document.querySelector('a.order')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+    await fits(p);
+    if(service==='data'){
+      assert.match(await p.innerText('#data-standard'),/One file, one sheet/);
+      for(const tier of ['basic','standard','premium']){
+        const back=p.locator('#data-'+tier+' a[href="#file-limits"]');
+        await back.focus();
+        await p.keyboard.press('Enter');
+        assert.equal(new URL(p.url()).hash,'#file-limits');
+        assert.equal(await p.evaluate(()=>document.activeElement.id),'file-limits');
+      }
+    }
+  }
+});
 const compare='/express/catalog-checker/compare/',example='/guides/merge-price-lists/';
 test('both catalog downloads explain the real order draft and keep file help separate',async t=>{
   const order='cs_live_FictionalOnly1234';
