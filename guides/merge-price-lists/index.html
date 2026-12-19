@@ -47,6 +47,14 @@
       <h2 id="method">Five rows meet six</h2>
       <p>Use these two files to follow along. The workbook keeps a copy of each in the Earlier and Newer sheets.</p>
       <div class="actions"><a href="earlier.csv" class="textlink" download>Earlier CSV · 5 rows ↓</a><a href="newer.csv" class="textlink" download>Newer CSV · 6 rows ↓</a></div>
+      <section class="towel-check" aria-labelledby="excel-check">
+        <h3 id="excel-check">Find the second quote in Excel</h3>
+        <p>Import <strong>Newer CSV</strong> with headers in row 1 and SKU as text in column B. Before sorting, enter this in E2.</p>
+        <code>=COUNTIF($B$2:$B$7,B6)</code>
+        <p>The result is <strong>2</strong>. Both rows 6 and 7 list TL-20. Compare A6 ($11) with A7 ($12).</p>
+        <p>Using the workbook? Open <strong>Newer</strong>. The codes are in column C there, and <strong>F12</strong> already shows the count.</p>
+        <a class="textlink" href="https://www.youtube.com/watch?v=TS5G0JpJT0g" rel="noreferrer">Watch the check on YouTube</a>
+      </section>
     </div>
     <ol class="method">
       <li><h3>Keep the product codes intact</h3><p>Import each CSV with the SKU column set to <a href="https://support.microsoft.com/en-gb/excel/keeping-leading-zeros-and-large-numbers">Text in Excel</a>. Check that the mug still reads <code>00107</code>. Match the columns by name. The newer file puts Price first.</p></li>

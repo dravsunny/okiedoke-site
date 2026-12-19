@@ -61,6 +61,33 @@ async function fits(p){
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'page overflows');
 }
 const compare='/express/catalog-checker/compare/',example='/guides/merge-price-lists/';
+test('the Excel check uses the unsorted CSV and distinguishes the finished workbook',async t=>{
+  const p=await pageFor(t,example,320,false);
+  const exercise=p.getByRole('region',{name:'Find the second quote in Excel'});
+  const rows=fs.readFileSync(path.join(root,example,'newer.csv'),'utf8').trim().split(/\r?\n/).map(s=>s.split(','));
+  assert.deepEqual(rows[0],['Price','SKU','Product']);
+  assert.equal(rows.length,7);
+  assert.equal(await exercise.locator('code').textContent(),'=COUNTIF($B$2:$B$7,B6)');
+  assert.deepEqual(rows.slice(1).filter(row=>row[1]===rows[5][1]),[['11.00','TL-20','Towel'],['12.00','TL-20','Towel']]);
+  assert.deepEqual(rows.slice(5).map(row=>row[1]),['TL-20','TL-20']);
+  const instructions=await exercise.innerText();
+  for(const text of ['Newer CSV','column B','E2','result is 2','A6 ($11)','A7 ($12)','workbook','column C','F12']){
+    assert.ok(instructions.includes(text),text);
+  }
+  const lesson=exercise.getByRole('link',{name:/YouTube/});
+  assert.equal(await lesson.getAttribute('href'),'https://www.youtube.com/watch?v=TS5G0JpJT0g');
+  assert.equal(await lesson.getAttribute('rel'),'noreferrer');
+  assert.equal(await p.locator('iframe').count(),0);
+  await fits(p);
+  await p.emulateMedia({media:'print'});
+  assert.equal(await lesson.isVisible(),false);
+  const source=await p.locator('link[rel="canonical"]').getAttribute('href');
+  assert.ok((await p.locator('.banner-copy').evaluate(e=>getComputedStyle(e,'::after').content)).includes(source.slice(8)));
+  const routes=await p.locator('.next .actions a').evaluateAll(links=>links.map(e=>[
+    e.getAttribute('href'),e.offsetHeight>0,getComputedStyle(e,'::after').content.includes('okiedoke.design')
+  ]));
+  assert.deepEqual(routes,[[compare,true,true],['/express/data-cleanup/#data-premium',true,true],[compare+'#merge-question',true,true]]);
+});
 const question='Can you merge my supplier lists and flag conflicting prices?\n\nFile types ____\nApproximate total rows ____\nWhat I need back ____\nHow often I get new lists ____';
 async function verifyQuestion(p){
   const draft=new URL(await p.getAttribute('#question-mail','href'));

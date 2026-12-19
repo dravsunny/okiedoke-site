@@ -7,6 +7,10 @@
 .method li:before{content:counter(stage,decimal-leading-zero);position:absolute;left:0;color:var(--green);font-variant-numeric:tabular-nums;font-weight:600}
 .method h3+p{margin-top:10px;max-width:55ch}
 code{font:500 .94em/1.4 ui-monospace,monospace}
+.towel-check{border-top:1px solid var(--rule);margin-top:24px;padding-top:24px;max-width:44ch}
+.towel-check p{margin-top:10px;color:var(--soft)}
+.towel-check code{display:block;width:fit-content;max-width:100%;margin-top:12px;padding:8px 12px;background:var(--tint);overflow-wrap:anywhere;user-select:all}
+.towel-check .textlink{margin-top:6px}
 .sheet{background:var(--white);border-block:1px solid var(--rule);padding-inline:max(var(--edge), calc((100vw - 940px)/2))}
 .sheet h2+p,.sheet table+p,.next p+p{margin-top:16px;color:var(--soft);max-width:67ch}
 table{width:100%;text-align:left;border-collapse:collapse;margin:32px 0 16px;font-variant-numeric:tabular-nums}
@@ -40,14 +44,25 @@ th code{display:inline-block;font-size:.9em;color:var(--soft);margin-left:8px;wh
   .banner .actions{align-items:flex-start;flex-direction:column;gap:8px}
 }
 @media print{
-  .mast,.foot,.skip,.towels,.actions,.next,.method li:before,.banner-copy .small,.label{display:none}
+  .towel-check{border:0;margin:5pt 0;padding:0;max-width:none;break-inside:avoid}
+  .towel-check h3{font-size:12pt}
+  .towel-check code,.towel-check p{margin:3pt 0;padding:0}
+  .towel-check .textlink{display:none}
+  .mast,.foot,.skip,.towels,.actions,.method li:before,.banner-copy .small,.label{display:none}
   body{font-size:10pt;background:white}
+  :focus{outline:0}
   .band,.banner-copy,.method li{padding:6pt 0}
   .banner,.split{display:block}
+  .banner-copy:after{display:block;font-weight:600;content:"Excel and CSV files · okiedoke.design/guides/merge-price-lists/"}
   .banner h1,h2{font-size:18pt;max-width:none}
-  .banner .banner-copy>p:not(.small,.label),.method h3+p,.split h2+p,.sheet p{font-size:10pt;max-width:none;margin:4pt 0}
-  .method h3{font-size:12pt}
-  .method li+li{margin:0;padding-top:5pt}
+  .banner .banner-copy>p:not(.small,.label),.split h3+p,.split h2+p,.sheet p,.next p+p{font-size:10pt;max-width:none;margin:6pt 0}
+  .method h3,.next h3{font-size:13pt}
+  .method li+li,.next div+div{margin:8pt 0 0;padding-top:8pt}
+  .sheet{break-before:page}
+  .next .actions{display:block;margin-top:4pt}
+  .next .actions a{display:block;min-height:0;padding:0;border:0;background:none;color:var(--ink);font-size:10pt}
+  .next .actions a span{display:none}
+  .next .actions a:after{content:" · okiedoke.design" attr(href)}
   table{margin:8pt 0;break-inside:avoid}
   caption{font-size:9pt}
   th,td{padding:4pt}
