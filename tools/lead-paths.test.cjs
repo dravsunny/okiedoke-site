@@ -68,6 +68,10 @@ async function verifyQuestion(p){
   assert.equal(draft.pathname,'hello@okiedoke.design');
   assert.deepEqual([...draft.searchParams.keys()],['subject','body']);
   assert.equal(draft.searchParams.get('subject'),'Supplier list question');
+  // Webmail users who start a new message need the same fields without opening a mail app.
+  for(const text of [draft.pathname,draft.searchParams.get('subject')]){
+    assert.ok(await p.locator('#merge-question').getByText(text,{exact:true}).isVisible(),text);
+  }
   assert.equal(draft.searchParams.get('body').replaceAll('\r\n','\n'),question);
   assert.equal(await p.textContent('#question-body'),question);
   await fits(p);
