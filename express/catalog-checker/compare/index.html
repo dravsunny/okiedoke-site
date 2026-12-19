@@ -20,9 +20,10 @@
 <link rel="preload" href="/assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/studio.css">
 <link rel="stylesheet" href="/assets/price-compare.css?v=ask1">
-<script defer src="/assets/catalog-engine.js?v=compare1"></script>
-<script defer src="/assets/price-compare.js?v=merge1"></script>
-<script defer src="/assets/price-lists.js?v=merge1"></script>
+<script defer src="/assets/catalog-engine.js?v=columns2"></script>
+<script defer src="/assets/catalog-separator.js"></script>
+<script defer src="/assets/price-compare.js?v=columns2"></script>
+<script defer src="/assets/price-lists.js?v=columns2"></script>
 <script defer src="/assets/supplier-question.js"></script>
 </head>
 <body>
@@ -41,7 +42,7 @@
         <a class="button" href="#lists" id="choose">Compare my lists <span aria-hidden="true">↓</span></a>
         <button type="button" class="textlink" id="sample">Try the example</button>
       </div>
-      <p class="small">Both files stay in this tab. No upload, account or store access.</p>
+      <p class="small">Choose CSV files or paste rows from Excel. Both lists stay in this tab. No upload, account or store access.</p>
       <noscript><p>Enable JavaScript to compare files, or <a href="#guide">check the lists by hand</a>.</p></noscript>
     </div>
     <figure class="example">
@@ -77,7 +78,7 @@
       <h2 id="list-title" tabindex="-1">Choose your lists</h2>
       <button type="button" class="textlink" id="clear" hidden>Clear both lists</button>
     </div>
-    <p class="soft">Use the same supplier and price type. Include a header row in each file. Keep product codes as text to preserve leading zeros.</p>
+    <p class="soft">Use the same supplier and price type. Include the headings. Keep codes as text. When pasting from Excel, check the leading zeros and make sure the prices match the originals.</p>
     <p class="small">Each list can contain up to 10,000 data rows and 5 MiB of UTF-8 text. Use commas, semicolons or tabs.</p>
     <div class="inputs">
       <section class="list" id="earlier" aria-labelledby="earlier-label">

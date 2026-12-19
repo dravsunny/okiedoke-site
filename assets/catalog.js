@@ -10,7 +10,7 @@
   const exampleURL='https://okiedoke.design/express/catalog-checker/#example';
   let data=null, result=null, generation=0, demo=false;
   const fmt=n=>n.toLocaleString('en-US');
-  function clear() {
+  function clear({keepRows=false}={}) {
     generation++;
     result=data=null;
     demo=false;
@@ -20,7 +20,7 @@
     for (const id of ['status','scope','advice','limits','sourceLabel']) byId(id).textContent='';
     byId('error').textContent='';
     file.value='';
-    source.value='';
+    if (!keepRows) source.value='';
     sku.replaceChildren();
     price.replaceChildren();
     byId('findings').replaceChildren();
@@ -163,15 +163,26 @@
     byId('detail').hidden=false;
     recommend();
   }
-  function open(text,isSample,filename) {
-    try {data=api.parse(text,filename);}
-    catch(e){warn(e.message);return false;}
+  function open(text,isSample,filename,separator) {
+    try {data=api.parse(text,filename,separator);}
+    catch(e){
+      if (e.separators && window.askCatalogSeparator) {
+        window.askCatalogSeparator(byId('error'),e,choice=>{
+          clear();
+          if (choice===null) return (filename?byId('pick'):source).focus();
+          if (!open(text,false,filename,choice) && !filename) source.value=text;
+        });
+      } else warn(e.separators?'Use simple headings without extra punctuation and check the table again.':e.message);
+      return false;
+    }
     demo=isSample;
     byId('reset').textContent=demo?'Check your own CSV':'Start over';
     source.value='';
     byId('sourceLabel').textContent=(demo?'Example':'Your file')+' · '+fmt(data.rows.length)+' data '+(data.rows.length===1?'row':'rows');
     byId('exampleDownload').hidden=byId('worked').hidden=!demo;
     const suggested=api.columns(data.header);
+    // A mixed heading such as "Price, EUR" needs an explicit price choice.
+    if (separator && suggested.price===-1) suggested.price=null;
     for (const control of [sku,price]) {
       if (control===price && suggested.price===null) control.add(new Option('Choose a price column',''));
       control.add(new Option(control===sku?'Choose a column':'Skip price checks','-1'));
@@ -192,7 +203,7 @@
     clear();
     const request=generation;
     if (f.size>api.limit) return warn('Choose a CSV or TSV up to 5 MiB. No file has been sent.');
-    if (!/\.(csv|tsv|txt)$/i.test(f.name)) return warn('Save a UTF-8 CSV or TSV file first.');
+    if (!/\.(csv|tsv|txt)$/i.test(f.name)) return warn('Choose a UTF-8 CSV or TSV file. In Excel, you can also copy the cells with their headings and paste them here.');
     try {
       const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
       if (request===generation) open(text,false,f.name);
@@ -213,6 +224,11 @@
       fallback.hidden=false;
       feedback.textContent='Select and copy the example link below.';
     }
+  });
+  source.addEventListener('input',()=>{
+    // Typing takes priority over both a pending file read and a prior separator prompt.
+    if (data || byId('error').hasChildNodes()) clear({keepRows:true});
+    else generation++;
   });
   byId('read').addEventListener('click',()=>{
     const text=source.value;

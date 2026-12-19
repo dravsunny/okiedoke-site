@@ -11,6 +11,21 @@ const data=rows=>list('SKU,Price\n'+rows);
 const compare=(a,b)=>p.compare(data(a),data(b));
 const price=(a,b)=>compare('A,"'+a+'"','A,"'+b+'"').items[0];
 const sum=x=>Object.values(x).reduce((a,b)=>a+b,0);
+test('a decimal comma in a mixed heading cannot turn a price rise into two missing codes',()=>{
+  for(const sep of [';','\t']){
+    const priceList=value=>{
+      const text='SKU'+sep+'Price, EUR\r\n00107'+sep+value+'\r\n';
+      assert.throws(()=>csv.parse(text),e=>e.separators?.includes(sep));
+      return {table:csv.parse(text,'',sep),sku:0,price:1};
+    };
+    const r=p.compare(priceList('12,99'),priceList('13,99'));
+    assert.equal(r.counts.up,1);
+    assert.equal(sum(r.counts),1);
+    const brief=p.mergeBrief(r);
+    assert.match(brief,/pasted/i);
+    assert.doesNotMatch(brief+p.report(r),/00107|12,99|13,99|EUR/);
+  }
+});
 test('preparing a merge respects both file limits and the combined limit',()=>{
   const input=(n,name,note='')=>({rows:n,filename:name,orderNote:note});
   const plan=(a,b)=>p.mergePlan([a,b]);
@@ -158,7 +173,7 @@ test('the comparison is local and the live checker has a first-party discoverabl
   assert.ok(html.includes("connect-src 'none'"));
   assert.ok(html.includes("form-action 'none'"));
   assert.doesNotMatch(html,/<form\b|<iframe\b|<script[^>]+src="https?:/i);
-  assert.doesNotMatch(read('assets/price-lists.js')+read('assets/price-compare.js'),
+  assert.doesNotMatch(read('assets/price-lists.js')+read('assets/price-compare.js')+read('assets/catalog-separator.js'),
     /innerHTML|sessionStorage|localStorage|indexedDB|navigator\.|fetch\(|XMLHttpRequest|document\.cookie|buy\.stripe\.com/i);
   const note=read('assets/supplier-question.js');
   const copy='navigator.clipboard.writeText(note.textContent)';

@@ -5,6 +5,50 @@ const fs=require('node:fs'), path=require('node:path');
 const e=require('../assets/catalog-engine.js');
 const check=(text,sku=0,price=1)=>e.inspect(e.parse(text),sku,price);
 const flags=result=>Object.fromEntries(result.results.map(x=>[x.code,x.refs]));
+test('mixed heading punctuation uses all records before settling on a separator',()=>{
+  for(const [text,heading] of [
+    ['SKU\tPrice, EUR\r\n00107\t12,99\r\nABC\t13.00\r\n','Price, EUR'],
+    ['SKU,Price; EUR\n00107,12.99','Price; EUR'],
+    ['SKU;"Price, EUR"\n00107;12,99','Price, EUR'],
+    ['SKU\t"Item, vendor; ""size"""\n00107\tM','Item, vendor; "size"']
+  ]){
+    const t=e.parse(text);
+    assert.deepEqual(t.header,['SKU',heading]);
+    assert.equal(t.rows[0].cells[0],'00107');
+  }
+  assert.equal(e.parse('SKU\nZ12\n0001').header.length,1);
+});
+test('multiple valid separators require a choice, even when counts differ',()=>{
+  for(const text of ['SKU;Price, EUR\n00107;12,99','SKU;Price, EUR, each\n00107;12,99,low']){
+    assert.throws(()=>e.parse(text,'shop.csv'),err=>{
+      assert.deepEqual(err.separators,[',',';']);
+      assert.doesNotMatch(err.message,/shop|00107|EUR|12,99/);
+      return true;
+    });
+    assert.equal(e.parse(text,'shop.csv',';').rows[0].cells[0],'00107');
+    assert.throws(()=>e.parse(text,'shop.csv','|'),/separator/i);
+  }
+  assert.throws(()=>e.parse('SKU\tPrice, EUR\n00107\t12,99'),e=>e.separators?.includes('\t'));
+  assert.throws(()=>e.parse('SKU;Price, EUR\nA;12,0,0;1'),/separator|fields/);
+});
+test('choosing a separator preserves record limits, quoting and paid file checks',()=>{
+  const text='SKU;Price, EUR\r\n\r\n=X;12,99\r\n';
+  const t=e.parse(text,'stock.csv',';');
+  assert.deepEqual(t.rows,[{n:3,cells:['=X','12,99']}]);
+  assert.ok(t.orderNote);
+  assert.throws(()=>e.parse('SKU;Price, EUR\n"open;12,99','',';'),/quote/);
+  assert.throws(()=>e.parse('SKU;Price, EUR\n'+'Q;12,99\n'.repeat(10001),'',';'),/10,000/);
+  assert.throws(()=>e.parse('SKU;Price, EUR\n'+'A'.repeat(e.limit),'',';'),/5 MiB/);
+});
+test('a malformed list cannot silently switch from three columns to the decimal comma',()=>{
+  const text='SKU;Product;Price, EUR\n00107;Ink mug;12,99\n00255;Blue;Pencil;8,49';
+  assert.throws(()=>e.parse(text),error=>{
+    assert.match(error.message,/disagree/);
+    assert.deepEqual(error.separators,[',',';']);
+    return true;
+  });
+  assert.throws(()=>e.parse(text,'',';'),/Record 3 has 4 fields/);
+});
 test('store decisions alone never recommend purchasing a cleanup',()=>{
   for (const csv of ['A,18\nA,16','A,','A,?','A,0',',1','a,1\nA,2','A,1,red\nA,1,blue','1e8,2']) {
     const r=check((csv.includes('red')?'SKU,Price,Color\n':'SKU,Price\n')+csv);

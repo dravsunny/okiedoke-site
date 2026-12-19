@@ -68,37 +68,67 @@
     }
     return '';
   }
-  function parse(input,filename='') {
+  function parse(input,filename='',separator) {
     if (typeof input !== 'string' || input.length > limit || new TextEncoder().encode(input).length > limit) throw Error('Choose a file or paste up to 5 MiB of text.');
     const text = input.replace(/^\uFEFF/, '');
     if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(text)) throw Error('This does not look like a text export. Save a UTF-8 CSV first.');
-    // Detect the delimiter on the first record, ignoring punctuation in quoted headings.
-    const counts = new Map([[',',0],['\t',0],[';',0]]);
+    // A comma in a heading can be punctuation, even in a tab or semicolon table.
+    const counts=new Map([[',',0],['\t',0],[';',0]]);
     let inside = false;
     for (const c of text) {
       if (c === '"') inside = !inside;
       if (!inside && /[\r\n]/.test(c)) break;
       if (!inside && counts.has(c)) counts.set(c,counts.get(c)+1);
     }
-    const sep = [...counts.keys()].sort((a,b)=>counts.get(b)-counts.get(a))[0];
+    const found=[...counts.keys()].filter(c=>counts.get(c)>0);
+    let sep=separator;
+    if (sep!==undefined && !found.includes(sep)) throw Error('Choose a separator used in your headings.');
+    if (sep===undefined && found.length>1) {
+      // Try the same quote and record rules without keeping additional tables.
+      // A size limit is not proof that the other separator is correct.
+      const options=found.filter(c=>{
+        try { readTable(text,c,true); return true; }
+        catch(e) {
+          if (e instanceof SyntaxError) return false;
+          if (e instanceof RangeError) return true;
+          throw e;
+        }
+      });
+      if (!options.length) throw Error('No separator gives a consistent table. Check the column count and quotation marks in each row.');
+      // A stray field can break the intended layout while decimal commas
+      // still make a neat two-column table. Never silently pick that fallback.
+      const strongest=Math.max(...counts.values());
+      const mismatch=!options.some(c=>counts.get(c)===strongest);
+      if (options.length>1 || mismatch) {
+        const error=Error(mismatch?'The headings and rows disagree. Which separator does your source use?':
+          'More than one separator fits. Which character separates your columns?');
+        error.separators=mismatch?found:options;
+        throw error;
+      }
+      sep=options[0];
+    }
+    const table=readTable(text,sep??found[0]??',');
+    return {...table,orderNote:orderNote(filename,text)};
+  }
+  function readTable(text,sep,probe=false) {
     const rows = [];
-    let row=[], value='', quoted=false, closed=false, cells=0, header, record=1, empty=0;
+    let row=[], value='', quoted=false, closed=false, cells=0, header, record=1, empty=0, dataRows=0;
     function field() {
-      if (row.length >= 250 || ++cells > 1000000) throw Error('Use at most 250 columns and 1 million cells. Export just the columns you need.');
+      if (row.length >= 250 || ++cells > 1000000) throw RangeError('Use at most 250 columns and 1 million cells. Export just the columns you need.');
       row.push(value);
       value=''; closed=false;
     }
     function finish() {
       field();
       if (!header) {
-        if (!row.some(v=>v.trim())) throw Error('Start with a header row, for example SKU, Product, Price.');
+        if (!row.some(v=>v.trim())) throw SyntaxError('Start with a header row, for example SKU, Product, Price.');
         header = row;
       } else if (row.every(v=>!v.trim())) {
         empty++;
       } else {
-        if (row.length!==header.length) throw Error('Record '+record+' has '+row.length+' fields. Expected '+header.length+'. Check separators and quotation marks.');
-        if (rows.length===10000) throw Error('This file has over 10,000 data rows. No partial report was made. Check the scope before ordering.');
-        rows.push({n:record, cells:row});
+        if (row.length!==header.length) throw SyntaxError('Record '+record+' has '+row.length+' fields. Expected '+header.length+'. Check separators and quotation marks.');
+        if (++dataRows>10000) throw RangeError('This file has over 10,000 data rows. No partial report was made. Check the scope before ordering.');
+        if (!probe) rows.push({n:record, cells:row});
       }
       row=[]; record++;
     }
@@ -113,14 +143,14 @@
         finish();
         if (c==='\r' && text[i+1]==='\n') i++;
       } else if (closed || (c==='"' && value!=='')) {
-        throw Error('Check quotation marks in record '+record+'. Double any quote inside a quoted field.');
+        throw SyntaxError('Check quotation marks in record '+record+'. Double any quote inside a quoted field.');
       } else if (c==='"') quoted=true;
       else value+=c;
     }
-    if (quoted) throw Error('Record '+record+' has an unclosed quote. Check the original export.');
+    if (quoted) throw SyntaxError('Record '+record+' has an unclosed quote. Check the original export.');
     if (value || row.length || closed) finish();
-    if (!rows.length) throw Error('Include column headings and at least one product row.');
-    return {header,rows,empty,orderNote:orderNote(filename,text)};
+    if (!dataRows) throw SyntaxError('Include column headings and at least one product row.');
+    return {header,rows,empty};
   }
   function guess(header, keys, ambiguous=-1) {
     const candidates = header.map((h,i)=>keys.includes(h.trim().toLowerCase().replace(/[\s_-]+/g,''))?i:-1).filter(i=>i>=0);

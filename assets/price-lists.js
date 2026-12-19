@@ -62,10 +62,19 @@
     id('lists').scrollIntoView({block:'start'});
     id('list-title').focus({preventScroll:true});
   }
-  function install(list,text,filename='') {
+  function install(list,text,filename='',separator) {
     let table;
-    try {table=csv.parse(text,filename);}
-    catch (error){warn(list.problem,error.message);refresh();return;}
+    try {table=csv.parse(text,filename,separator);}
+    catch (error){
+      if (error.separators && window.askCatalogSeparator) {
+        window.askCatalogSeparator(list.problem,error,choice=>{
+          if (choice===null) {discard(list);focus(list.file);return;}
+          install(list,text,filename,choice);
+        });
+      } else warn(list.problem,error.separators?'Use simple headings without extra punctuation and check the table again.':error.message);
+      refresh();
+      return;
+    }
     if (table.header.length<2) {
       warn(list.problem,'Include both a product code column and a price column with headings.');refresh();return;
     }
@@ -106,7 +115,7 @@
       refresh();
     }
     if (file.size>csv.limit) return error('Choose a file up to 5 MiB.');
-    if (!/\.(csv|tsv|txt)$/i.test(file.name)) return error('Choose a UTF-8 CSV, TSV or text file.');
+    if (!/\.(csv|tsv|txt)$/i.test(file.name)) return error('Choose a UTF-8 CSV, TSV or text file. In Excel, you can also copy the cells with their headings and paste them below.');
     let text;
     try {text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());}
     catch {
@@ -161,6 +170,9 @@
         'The review sheet is free. For one combined file with a change log and summary, Premium costs $120 USD for up to 10,000 rows across all files. Allow four days after we have the files and instructions.',
         'Keep your originals. Give each copy a different name. You decide which prices to keep and handle the import.'
       ]:plan.notes;
+      if (plan.ready && lists.some(list=>!list.filename)) {
+        messages.unshift('A pasted list only includes the rows you copied. Before paying, confirm the row count and column positions in both complete files.');
+      }
       for(const message of messages) {
         const paragraph=document.createElement('p');
         paragraph.textContent=message;

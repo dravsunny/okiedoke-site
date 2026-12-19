@@ -22,8 +22,9 @@
 <link rel="preload" href="/assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/studio.css">
 <link rel="stylesheet" href="/assets/catalog.css?v=example1">
-<script defer src="/assets/catalog-engine.js?v=compare1"></script>
-<script defer src="/assets/catalog.js?v=prices4"></script>
+<script defer src="/assets/catalog-engine.js?v=columns2"></script>
+<script defer src="/assets/catalog-separator.js"></script>
+<script defer src="/assets/catalog.js?v=columns2"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -44,7 +45,7 @@
     <p class="small">Your file stays in this tab. No upload or sign-up.<br>UTF-8 CSV or TSV · Up to 5 MiB and 10,000 data rows</p>
     <input type="file" id="file" hidden accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" aria-label="Product CSV">
     <div id="paste" hidden>
-      <label for="source">Or paste rows with column headings</label>
+      <label for="source">Or paste rows with headings from Excel or a text file</label>
       <div class="paster">
         <textarea autocomplete="off" autocorrect="off" spellcheck="false" id="source" rows="2" placeholder="SKU,Product,Price&#10;00107,Enamel mug,18.00"></textarea>
         <button class="button ink" id="read" type="button">Check rows</button>
@@ -132,7 +133,7 @@
           <p id="scope" role="status"></p>
           <div class="actions"><a id="package" class="textlink" href="/express/data-cleanup/#packages" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab">See cleanup options</a><button class="textlink" id="brief" type="button" hidden>Save order worksheet (.txt)</button></div>
           <p class="small" id="new-tab" hidden>Package details open in a new tab. Your report stays here.</p>
-          <p class="small" id="brief-note" hidden>For paid cleanup, use CSV or Excel files. Keep product codes as text. Email your instructions and files only after checkout.</p>
+          <p class="small" id="brief-note" hidden>For paid cleanup, use CSV or Excel files. Keep product codes as text. If you pasted a selection, check the size of the complete job before paying. Email your instructions and files only after checkout.</p>
           <details id="question" hidden>
             <summary id="question-label">Check the fit before paying</summary>
             <p id="question-info">Use this note with your team or ask us about one batch. Each new batch is a separate purchase.</p>
