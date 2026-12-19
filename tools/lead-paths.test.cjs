@@ -96,6 +96,21 @@ test('estimates and email drafts agree across both markets, services and all car
   await p.click('[data-care="basic"]');
   assert.equal(await p.textContent('#total'),'AUD 1,994');
 });
+test('the office demo copies only the public example with a manual fallback',async t=>{
+  const p=await pageFor(t,'/lead-catcher/?job=private#demo',320);
+  await p.selectOption('#responder','prospects');
+  await p.click('#office summary');
+  await p.click('#copy-demo');
+  const url='https://okiedoke.design/lead-catcher/#demo';
+  assert.equal(await p.evaluate(()=>window.copied),url);
+  assert.equal(await p.inputValue('#demo-link'),url);
+  assert.equal(await p.isVisible('#ask'),false);
+  await p.evaluate(()=>{window.refuseCopy=true});
+  await p.click('#copy-demo');
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'demo-link');
+  assert.equal(await p.evaluate(()=>document.activeElement.selectionEnd),url.length);
+  await fits(p);
+});
 test('pilot explains callback ownership without offering new prospects or reserving a spot',async t=>{
   const p=await pageFor(t,'/lead-catcher/#pilot',360);
   await checkCopy(p);

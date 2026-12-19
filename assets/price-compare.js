@@ -87,7 +87,43 @@
       ...items.map(({kind,refs,issue})=>[names[kind],refs[0].join(', ')||'—',refs[1].join(', ')||'—',reasons[issue]||''].join(' | '))
     ].join('\r\n');
   }
-  const api=Object.freeze({example,names,reasons,compare,report});
+  // Paid intake compares attachments by filename, even across different folders.
+  // Keep names out of the comparison, exported notes and all URLs.
+  function mergePlan(files) {
+    const total=files[0].rows+files[1].rows;
+    const [a,b]=files.map(f=>f.filename.normalize('NFC').toLowerCase());
+    const notes=[];
+    if(total>10000)notes.push('These lists exceed the 10,000-row limit. Ask about the size before paying. Leave out files and product details.');
+    if(a && a===b)notes.push('Save copies with different names, such as earlier.csv and newer.csv. Changing only the capitalization won’t work. Replace a list above and compare again.');
+    files.forEach((f,i)=>{
+      if(f.orderNote)notes.push((i?'New list':'Earlier list')+' · '+f.orderNote);
+    });
+    return {ready:!notes.length,notes};
+  }
+  function mergeBrief({inputs,counts}) {
+    return [
+      'Okiedoke Express | Two-file merge worksheet',
+      'Fill this in locally. Downloading does not create an order.',
+      'After checkout, reply to the order email from the address you paid with. Keep the subject.',
+      'Use different names for the files. Aim for 14 MB or less in total. Leave out sensitive information and account access.',
+      '',
+      'Both lists together · '+(inputs[0].rows+inputs[1].rows)+' data rows',
+      ...inputs.map((x,i)=>(i?'New':'Earlier')+' list · '+x.rows+' rows · SKU column '+x.sku+' · price column '+x.price),
+      'Count columns from 1 on the left. The header is record 1.',
+      'Exact price changes · '+(counts.up+counts.down)+'   |   Groups to review · '+counts.hold,
+      'Only in the earlier list · '+counts.absent+'   |   Only in the new list · '+counts.added,
+      '',
+      'Which file is earlier and which is new? ____',
+      'What makes two rows the same item, including size or pack? ____',
+      'Which fields must stay as text, including codes with leading zeros? ____',
+      'Currency, unit, price type and effective date ____',
+      'Which values should be used for confirmed matches? ____',
+      'How should items in only one file be handled? ____',
+      'Flag conflicting prices and repeated codes. Keep the original values unless I confirm changes.',
+      'Output format and what to summarize ____'
+    ].join('\r\n');
+  }
+  const api=Object.freeze({example,names,reasons,compare,report,mergePlan,mergeBrief});
   if (typeof module!=='undefined'&&module.exports)module.exports=api;
   else window.PriceCompare=api;
 })();

@@ -11,6 +11,39 @@ const data=rows=>list('SKU,Price\n'+rows);
 const compare=(a,b)=>p.compare(data(a),data(b));
 const price=(a,b)=>compare('A,"'+a+'"','A,"'+b+'"').items[0];
 const sum=x=>Object.values(x).reduce((a,b)=>a+b,0);
+test('preparing a merge respects both file limits and the combined limit',()=>{
+  const input=(n,name,note='')=>({rows:n,filename:name,orderNote:note});
+  const plan=(a,b)=>p.mergePlan([a,b]);
+  const clean=input(5000,'Old.csv');
+  assert.equal(plan(clean,input(5000,'new.csv')).ready,true);
+  assert.equal(plan(input(6000,''),input(4000,'')).ready,true);
+  assert.equal(plan(clean,input(5001,'new.csv')).ready,false);
+  const same=plan(clean,input(4,'OLD.CSV'));
+  assert.equal(same.ready,false);
+  assert.match(same.notes.join(' '),/different names/i);
+  assert.doesNotMatch(JSON.stringify(same),/old\.csv/i);
+  assert.equal(plan(input(1,'re\u0301sume.csv'),input(1,'résume.csv')).ready,false);
+  const rows='SKU,Price\nA,12';
+  const a=csv.parse(rows,'store (2).csv'),b=csv.parse(rows,'items.tsv');
+  const fix=plan(input(1,'store (2).csv',a.orderNote),input(1,'items.tsv',b.orderNote));
+  assert.equal(fix.ready,false);
+  assert.ok(fix.notes[0].includes('Earlier list') && fix.notes[0].includes(a.orderNote));
+  assert.ok(fix.notes[1].includes('New list') && fix.notes[1].includes(b.orderNote));
+  assert.doesNotMatch(JSON.stringify(fix),/store \(2\)|items\.tsv/);
+  const hold=plan(clean,input(1,'new.csv',csv.parse('SKU,Price\n=X,12').orderNote));
+  assert.equal(hold.ready,false);
+  assert.match(hold.notes.join(' '),/before paying/);
+});
+test('a local merge worksheet gives record and column counts without supplier information',()=>{
+  const pair=['9843.77','1759.23'].map(n=>({
+    table:csv.parse('PROPRIETARY_SKU,HIDDEN_COST\nprivate_item,'+n,'PRIVATE_BATCH.csv'),sku:0,price:1}));
+  const text=p.mergeBrief(p.compare(...pair));
+  assert.doesNotMatch(text,/PROPRIETARY|hidden_cost|private|9843|1759/i);
+  assert.match(text,/2 data rows/);
+  assert.match(text,/SKU column 1.*price column 2/i);
+  assert.match(text,/different names/i);
+  assert.match(text,/conflicting/i);
+});
 test('sample exercises every outcome once and explains record positions',()=>{
   const r=p.compare(...p.example.map(list));
   assert.deepEqual(r.counts,{up:1,down:1,same:1,added:1,absent:1,hold:1});

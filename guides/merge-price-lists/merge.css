@@ -1,0 +1,55 @@
+.banner h1{font-size:clamp(44px,5.4vw,80px);max-width:13ch}
+.towels{display:grid;place-items:center;background:#c6dfce}
+.towels img{height:auto;width:min(100%,800px)}
+.method{padding:0;list-style:none;counter-reset:stage}
+.method li{counter-increment:stage;padding-left:48px;position:relative}
+.method li+li{border-top:1px solid var(--rule);margin-top:24px;padding-top:24px}
+.method li:before{content:counter(stage,decimal-leading-zero);position:absolute;left:0;color:var(--green);font-variant-numeric:tabular-nums;font-weight:600}
+.method h3+p{margin-top:10px;max-width:55ch}
+code{font:500 .94em/1.4 ui-monospace,monospace}
+.sheet{background:var(--white);border-block:1px solid var(--rule);padding-inline:max(var(--edge), calc((100vw - 940px)/2))}
+.sheet h2+p,.sheet table+p,.next p+p{margin-top:16px;color:var(--soft);max-width:67ch}
+table{width:100%;text-align:left;border-collapse:collapse;margin:32px 0 16px;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-size:15px;color:var(--soft);padding-bottom:10px}
+th,td{padding:12px 16px;border-bottom:1px solid var(--rule)}
+th{font-weight:600}
+thead{background:var(--ink);color:var(--white)}
+tr>:nth-child(2),tr>:nth-child(3){text-align:right}
+tr>:last-child{padding-left:clamp(18px,5vw,80px)}
+th code{display:inline-block;font-size:.9em;color:var(--soft);margin-left:8px;white-space:nowrap}
+.hold{background:#ffe6af}
+.hold th code{color:var(--ink)}
+.next div+div{border-top:2px solid var(--ink);padding-top:20px}
+.next .textlink{margin-top:12px}
+@media(max-width:840px){
+  .banner,.split{grid-template-columns:minmax(0,1fr)}
+  .banner-copy{padding:40px var(--edge)}
+  .towels img{width:min(88%,480px)}
+  .method li{padding-left:36px}
+}
+@media(max-width:620px){
+  .wide{display:none}
+  th,td{padding:10px 6px}
+  th code{display:block;margin:2px 0 0}
+  tr>:last-child{padding-left:12px}
+  .sheet table{font-size:clamp(14px,3.75vw,16px)}
+}
+@media(max-width:380px){
+  th,td{padding:8px 4px}
+  tr>:last-child{padding-left:8px}
+  .banner .actions{align-items:flex-start;flex-direction:column;gap:8px}
+}
+@media print{
+  .mast,.foot,.skip,.towels,.actions,.next,.method li:before,.banner-copy .small,.label{display:none}
+  body{font-size:10pt;background:white}
+  .band,.banner-copy,.method li{padding:6pt 0}
+  .banner,.split{display:block}
+  .banner h1,h2{font-size:18pt;max-width:none}
+  .banner .banner-copy>p:not(.small,.label),.method h3+p,.split h2+p,.sheet p{font-size:10pt;max-width:none;margin:4pt 0}
+  .method h3{font-size:12pt}
+  .method li+li{margin:0;padding-top:5pt}
+  table{margin:8pt 0;break-inside:avoid}
+  caption{font-size:9pt}
+  th,td{padding:4pt}
+  thead{color:var(--ink);background:white}
+}

@@ -20,9 +20,9 @@
 <link rel="preload" href="/assets/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/studio.css">
-<link rel="stylesheet" href="/assets/roofing.css">
+<link rel="stylesheet" href="/assets/roofing.css?v=team1">
 <link rel="stylesheet" href="/assets/brief.css">
-<script defer src="/assets/roofing.js"></script>
+<script defer src="/assets/roofing.js?v=team1"></script>
 <script defer src="/assets/brief.js"></script>
 </head>
 <body>
@@ -46,6 +46,15 @@
     <p>Alex wants a roof inspection. Try both outcomes to see what happens when a roofer responds and when a request is still open two days later.</p>
     <p class="demo-note">This is a simulation. No details are collected, no emails go out and no job is booked.</p>
     <p><a class="textlink" href="/guides/roofing-quote-follow-up/">Watch the callback example · 20 seconds →</a></p>
+    <details id="office">
+      <summary>Show your team the demo</summary>
+      <p class="demo-note">Ask who would return Alex’s call and who would stop the reminder. Everyone starts with the same fictional request.</p>
+      <label for="demo-link">Public demo link</label>
+      <input type="text" id="demo-link" readonly value="https://okiedoke.design/lead-catcher/#demo">
+      <button class="textlink" id="copy-demo" type="button" hidden>Copy demo link</button>
+      <p role="status" class="small" id="copy-feedback"></p>
+      <a class="textlink" href="/guides/media/roof.pdf" download>Download the callback checklist (PDF)</a>
+    </details>
     <details id="homeowner-preview">
       <summary>See Alex’s sample answers</summary>
       <dl>

@@ -33,6 +33,18 @@
   next.addEventListener('click', () => render(current.next[1]));
   alternate.addEventListener('click', () => render(current.alt[1]));
   reset.addEventListener('click', () => render('start'));
+  const demoLink=el('demo-link'),copyDemo=el('copy-demo');
+  copyDemo.hidden=false;
+  copyDemo.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(demoLink.defaultValue);
+      el('copy-feedback').textContent='Public demo link copied.';
+    } catch {
+      demoLink.focus();
+      demoLink.select();
+      el('copy-feedback').textContent='Link selected. Use Copy on your device.';
+    }
+  });
   render('start', false);
   el('sim').hidden = false;
   el('tour').hidden = true;

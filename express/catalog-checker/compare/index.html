@@ -19,10 +19,10 @@
 <link rel="preload" href="/assets/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/studio.css">
-<link rel="stylesheet" href="/assets/price-compare.css">
+<link rel="stylesheet" href="/assets/price-compare.css?v=merge1">
 <script defer src="/assets/catalog-engine.js?v=compare1"></script>
-<script defer src="/assets/price-compare.js"></script>
-<script defer src="/assets/price-lists.js"></script>
+<script defer src="/assets/price-compare.js?v=merge1"></script>
+<script defer src="/assets/price-lists.js?v=merge1"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -160,10 +160,15 @@
       <a class="textlink" href="#guide">How to read these results</a>
     </div>
     <p class="small">The sheet includes all groups, record numbers and column positions. It leaves out file names, headings, SKUs and prices.</p>
+    <p class="merge-example"><a class="textlink" href="/guides/merge-price-lists/" target="_blank" rel="noopener noreferrer">See the finished Excel merge <span aria-hidden="true">↗</span></a> <span class="small">Fictional example · Opens in a new tab</span></p>
     <div id="help" hidden>
       <h3>Need one combined file?</h3>
-      <p id="fit"></p>
-      <a id="scope" class="textlink" target="_blank" rel="noopener noreferrer"></a>
+      <div id="fit"></div>
+      <div class="actions">
+        <a id="scope" class="textlink" target="_blank" rel="noopener noreferrer"></a>
+        <button id="brief" class="textlink" type="button" hidden>Save merge worksheet (.txt)</button>
+      </div>
+      <p class="small" id="format-help" hidden>If you still need a size or format check, <a href="mailto:hello@okiedoke.design?subject=Catalog%20file%20scope">ask before buying</a>. No attachments or product details.</p>
     </div>
   </section>
 
@@ -171,6 +176,7 @@
     <div><p class="label">Before you import</p><h2 id="guide-title">Read the differences</h2>
       <p>Keep both originals. Check each changed price against the product variant, pack size, tax and effective date. The comparison never edits a file or updates your store.</p>
       <p>Checking just one file? <a href="/express/catalog-checker/">Find duplicate SKUs and missing prices</a>.</p>
+      <p><a href="/guides/merge-price-lists/">How to merge two price lists by SKU</a> · Download the Excel example.</p>
     </div>
     <div>
       <details open><summary>What counts as a match?</summary><p>Compare the previous list with the new one using one code column and one price column in each. Match a code only when it appears once per list and agrees exactly. Check similar spellings, repeated codes, stray spaces and empty cells first. A price change means the two selected numbers differ. It doesn’t decide which one is correct.</p></details>

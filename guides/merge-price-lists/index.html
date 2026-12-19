@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>How to merge two price lists by SKU | Free Excel example | Okiedoke</title>
+<meta name="description" content="Download a worked Excel merge and both sample CSVs. Match supplier prices by SKU, keep leading zeros and spot duplicate codes before a lookup hides a price.">
+<link rel="canonical" href="https://okiedoke.design/guides/merge-price-lists/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://okiedoke.design/guides/merge-price-lists/">
+<meta property="og:title" content="Two prices for one SKU. Which one would your lookup miss?">
+<meta property="og:description" content="See how 11 supplier rows become eight review rows. Get both CSVs and the finished Excel example free.">
+<meta property="og:image" content="https://okiedoke.design/guides/merge-price-lists/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A folded towel with $11 and $12 tags for the same SKU. Merge two price lists by SKU.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/studio.css">
+<link rel="stylesheet" href="merge.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How to merge two price lists by SKU","image":"https://okiedoke.design/guides/merge-price-lists/share.jpg","author":{"@type":"Organization","name":"Okiedoke Studios","url":"https://okiedoke.design/"},"mainEntityOfPage":"https://okiedoke.design/guides/merge-price-lists/","isAccessibleForFree":true}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast wrap">
+  <a class="mark" href="/"><img src="/logo.svg" width="40" height="40" alt="">Okiedoke</a>
+  <nav class="menu" aria-label="Main"><a href="/guides/">Guides</a><a class="wide" href="/express/catalog-checker/compare/">Compare files</a></nav>
+</header>
+<main id="main">
+<article>
+  <section class="banner">
+    <div class="banner-copy">
+      <p class="label">Free Excel example</p>
+      <h1>Merge two price lists by SKU</h1>
+      <p>Yesterday’s towel cost $11. Today the supplier lists it twice, at $11 and $12. A lookup can miss the second price. Here’s how to keep both in view.</p>
+      <div class="actions"><a class="button" href="supplier-merge.xlsx" download>Get the Excel file <span aria-hidden="true">↓</span></a><a class="textlink" href="#result">See the rows</a></div>
+      <p class="small">Fictional shop · Four sheets · No signup</p>
+    </div>
+    <figure class="towels"><img src="prices.jpg" alt="Two tags on the same towel show $11 and $12 for SKU TL-20." width="1200" height="900" fetchpriority="high"></figure>
+  </section>
+  <section class="band split" aria-labelledby="method">
+    <div>
+      <p class="label">Start with the originals</p>
+      <h2 id="method">Five rows meet six</h2>
+      <p>Use these two files to follow along. The workbook keeps a copy of each in the Earlier and Newer sheets.</p>
+      <div class="actions"><a href="earlier.csv" class="textlink" download>Earlier CSV · 5 rows ↓</a><a href="newer.csv" class="textlink" download>Newer CSV · 6 rows ↓</a></div>
+    </div>
+    <ol class="method">
+      <li><h3>Keep the product codes intact</h3><p>Import each CSV with the SKU column set to <a href="https://support.microsoft.com/en-gb/excel/keeping-leading-zeros-and-large-numbers">Text in Excel</a>. Check that the mug still reads <code>00107</code>. Match the columns by name. The newer file puts Price first.</p></li>
+      <li><h3>Check for repeats before a lookup</h3><p>Sort a copy of each full table by SKU. A default <a href="https://support.microsoft.com/en-us/excel/functions/xlookup-function">XLOOKUP returns the first match</a>. For <code>TL-20</code> it would show $11 and hide the $12 quote. Set aside all three towel records until the supplier confirms the price, pack size and date.</p></li>
+      <li><h3>Pair only one-to-one matches</h3><p>Check that the codes, variants, units and currencies agree. Keep both prices side by side. A missing code may just mean an export was filtered. Keep those rows for review too.</p></li>
+    </ol>
+  </section>
+  <section class="band sheet" id="result" aria-labelledby="combined">
+    <p class="label">Inside the workbook</p>
+    <h2 id="combined">Where all 11 rows went</h2>
+    <p>Three pairs become three rows. Two items appear in just one file. Three towel records stay separate. That leaves eight rows to review.</p>
+    <table>
+      <caption>Combined sheet · Prices in USD · A dash means no paired amount.</caption>
+      <thead><tr><th scope="col">Item</th><th scope="col">Earlier</th><th scope="col">Newer</th><th scope="col">Check</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Mug <code>00107</code></th><td>$18</td><td>$16</td><td>Down $2</td></tr>
+        <tr><th scope="row">Book <code>BK-40</code></th><td>$14</td><td>$17</td><td>Up $3</td></tr>
+        <tr><th scope="row">Pencil <code>PN-05</code></th><td>$3.50</td><td>$3.50</td><td>Same price</td></tr>
+        <tr><th scope="row">Laces <code>LS-80</code></th><td>$9</td><td>—</td><td>Earlier only</td></tr>
+        <tr><th scope="row">Pouch <code>AC-41</code></th><td>—</td><td>$22</td><td>Newer only</td></tr>
+      </tbody>
+      <tbody class="hold">
+        <tr><th scope="row">Towel <code>TL-20</code></th><td>$11</td><td>—</td><td>Hold original</td></tr>
+        <tr><th scope="row">Towel <code>TL-20</code></th><td>—</td><td>$11</td><td>Hold quote 1</td></tr>
+        <tr><th scope="row">Towel <code>TL-20</code></th><td>—</td><td>$12</td><td>Hold quote 2</td></tr>
+      </tbody>
+    </table>
+    <p>The Changes sheet explains each decision. Use this as a review example only. Keep these fictional records out of your store.</p>
+    <div class="actions"><a class="button ink" href="/express/catalog-checker/compare/#example">Try these 11 rows <span aria-hidden="true">→</span></a><a href="supplier-merge.xlsx" download class="textlink">Download the workbook ↓</a></div>
+  </section>
+  <section class="band split next" aria-labelledby="next">
+    <div><p class="label">Your next supplier file</p><h2 id="next">Check what changed for free</h2>
+      <p>Compare two CSVs in your browser. Get a list of records to review. Your files stay in the tab and your store stays untouched.</p>
+      <div class="actions"><a class="button" href="/express/catalog-checker/compare/">Compare my lists <span aria-hidden="true">→</span></a></div>
+    </div>
+    <div>
+      <h3>Want us to merge the files?</h3>
+      <p>Premium cleanup includes a combined file, change log and summary for up to 10,000 data rows across all files. You choose the matching rules, approve prices and handle the import.</p>
+      <p><strong>$120 USD once · Three revisions</strong><br>Allow four days after we receive your files and instructions. We use AI and automated checks. A person reviews flagged work.</p>
+      <a class="textlink" href="/express/data-cleanup/#data-premium">See the full package before paying <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</article>
+</main>
+<footer class="foot"><a class="mark" href="/"><img src="/logo.svg" width="40" height="40" alt="">Okiedoke</a><span>Okiedoke Studios · New Jersey, USA</span>
+<nav class="links" aria-label="Footer"><a href="/guides/">All guides</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="mailto:hello@okiedoke.design">Contact</a></nav></footer>
+</body>
+</html>

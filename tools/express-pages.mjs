@@ -202,13 +202,13 @@ const catalogTools = `<p class="check-promo"><span>Free CSV tools · Files stay 
 const batchScope = [
   "Conversion only. PDFs need selectable text. Choose Standard for duplicate removal.",
   "One file, one sheet. You confirm the repeats and prices. We return Excel or CSV with a change log.",
-  "Includes cleanup and a change log. Tell us how to join your files and which values to keep."
+  "Includes cleanup, a summary and a change log. Give each file a different name and tell us which values to keep."
 ];
 function batchInfo(index) {
   return `<div class="batch-info">
-        <p>${esc(batchScope[index])}</p>
-        <details><summary>${index ? 'Sample and file requirements' : 'File requirements'}</summary>
-          ${index ? '<p>In our Standard example, we removed one confirmed repeat from eight rows. We flagged three of the seven remaining rows for price review.</p>' + sampleFiles : ''}<p>Use Excel, CSV or a PDF with selectable text. We use AI and automated quality checks. <a href="/terms.html#express">Express terms</a></p>
+        <p>${esc(batchScope[index])}</p>${index === 2 ? '\n        <a class="textlink" href="/guides/merge-price-lists/">See a two-file Excel merge →</a>' : ''}
+        <details><summary>${index === 1 ? 'Sample and file requirements' : 'File requirements'}</summary>
+          ${index === 1 ? '<p>In our Standard example, we removed one confirmed repeat from eight rows. We flagged three of the seven remaining rows for price review.</p>' + sampleFiles : ''}<p>Use Excel, CSV or a PDF with selectable text. We use AI and automated quality checks. <a href="/terms.html#express">Express terms</a></p>
           <a class="textlink" href="#prepare">See what to send ↓</a>
         </details>
         <p class="small">After payment, aim for 14 MB or less in attachments. No sensitive data. Delivery starts once we have your files and instructions.</p>
@@ -219,7 +219,7 @@ function packages(svc, detailed=false) {
     const key = `${svc.id}-${tiers[i]}`;
     const link = LINKS[key];
     const scope = svc.id === "data"
-      ? (detailed ? batchInfo(i) : `<p class="batch-info">${esc(batchScope[i])}</p>`)
+      ? (detailed ? batchInfo(i) : `<p class="batch-info">${esc(batchScope[i])}${i === 2 ? ' <a class="textlink" href="/guides/merge-price-lists/">See an Excel merge →</a>' : ''}</p>`)
       : "";
     if (!link || new URL(link).origin !== "https://buy.stripe.com") throw new Error(`Invalid checkout for ${key}`);
     return `<article class="card" id="${key}">
@@ -363,7 +363,7 @@ ${raw}
 `);
 fs.writeFileSync(path.join(root, "express/index.html"),index);
 
-const pages = [`${BASE}/`, `${BASE}/express/`, ...written, `${BASE}/express/catalog-checker/`, `${BASE}/express/catalog-checker/compare/`, `${BASE}/lead-catcher/`, `${BASE}/terms.html`, `${BASE}/privacy.html`];
+const pages = [`${BASE}/`, `${BASE}/express/`, ...written, `${BASE}/express/catalog-checker/`, `${BASE}/express/catalog-checker/compare/`, `${BASE}/guides/merge-price-lists/`, `${BASE}/lead-catcher/`, `${BASE}/terms.html`, `${BASE}/privacy.html`];
 const sitemap = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8");
 for (const url of pages) {
   if (!sitemap.includes(`<loc>${url}</loc>`)) throw new Error(`Add ${url} to the shared sitemap`);

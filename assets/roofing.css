@@ -3,6 +3,11 @@
 .dark p+p,.offer p+p,#pilot p+p{margin-top:16px}
 .demo-note{color:var(--soft);font-size:16px;max-width:46ch}
 #demo{align-items:center}
+#demo>div{min-width:0}
+#office label{display:block;font-size:16px;margin-bottom:8px}
+#demo-link{color:var(--ink);font-size:16px}
+#office .small{padding-bottom:4px}
+#office a{margin-bottom:12px}
 #homeowner-preview{margin-top:18px;font-size:16px}
 #homeowner-preview dl{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px 16px;padding-bottom:16px;overflow-wrap:anywhere}
 #homeowner-preview dt{color:var(--soft)}

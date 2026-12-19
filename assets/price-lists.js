@@ -9,7 +9,7 @@
   const lists=['earlier','new'].map(name=>{
     const root=id(name);
     return {root,name,file:id(name+'-file'),text:id(name+'-rows'),sku:id(name+'-sku'),price:id(name+'-price'),
-      table:null,index:null,version:0,state:root.querySelector('.state'),problem:root.querySelector('.problem')};
+      table:null,index:null,filename:'',version:0,state:root.querySelector('.state'),problem:root.querySelector('.problem')};
   });
   function focus(el) {
     el.focus({preventScroll:true});
@@ -35,10 +35,13 @@
     id('matches').replaceChildren();
     id('counts').replaceChildren();
     id('scope').removeAttribute('href');
+    id('scope').removeAttribute('target');
+    id('help').hidden=id('brief').hidden=id('format-help').hidden=true;
     for (const key of ['fit','range','guide-result','result-label','result-title','scope'])id(key).textContent='';
   }
   function discard(list) {
     list.version++;
+    list.filename='';
     list.table=list.index=null;
     list.file.value=list.text.value=list.problem.textContent=list.state.textContent='';
     list.sku.replaceChildren();
@@ -67,6 +70,7 @@
       warn(list.problem,'Include both a product code column and a price column with headings.');refresh();return;
     }
     list.table=table;
+    list.filename=filename;
     list.index=new Map(table.rows.map(row=>[row.n,row.cells]));
     const suggested=csv.columns(table.header);
     for (const field of ['sku','price']) {
@@ -148,14 +152,26 @@
     applyFilter();
     id('help').hidden=demo;
     if (!demo) {
-      const total=inputs.reduce((n,x)=>n+x.table.rows.length,0);
-      const ask=total>10000||lists.some(x=>x.table.orderNote);
-      id('fit').textContent=ask?
-        'These lists may need a separate scope check. Describe the format and size before paying. Leave out attachments, prices and product details.':
-        'You can make the changes yourself. If you need a merge, Premium cleanup covers up to 10,000 rows across all files for $120 USD. You choose which prices to keep and handle the import.';
+      const plan=prices.mergePlan(lists.map(x=>({
+        rows:x.table.rows.length,filename:x.filename,orderNote:x.table.orderNote
+      })));
+      const fit=id('fit');
+      fit.replaceChildren();
+      const messages=plan.ready?[
+        'The review sheet is free. For one combined file with a change log and summary, Premium costs $120 USD for up to 10,000 rows across all files. Allow four days after we have the files and instructions.',
+        'Keep your originals. Give each copy a different name. You decide which prices to keep and handle the import.'
+      ]:plan.notes;
+      for(const message of messages) {
+        const paragraph=document.createElement('p');
+        paragraph.textContent=message;
+        fit.append(paragraph);
+      }
       const link=id('scope');
-      link.href=ask?'mailto:hello@okiedoke.design?subject=Catalog%20file%20scope':'/express/data-cleanup/#data-premium';
-      link.textContent=ask?'Ask about file requirements':'See cleanup scope and timing ↗';
+      link.href=plan.ready?'/express/data-cleanup/#data-premium':'#lists';
+      link.textContent=plan.ready?'See Premium details ↗':'Return to the two lists';
+      link.target=plan.ready?'_blank':'_self';
+      id('brief').hidden=!plan.ready;
+      id('format-help').hidden=plan.ready;
     }
     id('output').hidden=false;
     id('result-title').focus({preventScroll:true});
@@ -230,16 +246,21 @@
       if(list.table)describe(list);
     });
   }
-  id('save').addEventListener('click',()=>{
-    if (!result)return;
-    const blob=new Blob([prices.report(result,demo)],{type:'text/plain;charset=utf-8'});
+  function download(text,filename){
+    const blob=new Blob([text],{type:'text/plain;charset=utf-8'});
     const link=document.createElement('a');
     link.href=URL.createObjectURL(blob);
-    link.download=(demo?'example-':'')+'supplier-price-review.txt';
+    link.download=filename;
     document.body.append(link);
     link.click();
     link.remove();
     setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+  }
+  id('save').addEventListener('click',()=>{
+    if(result)download(prices.report(result,demo),(demo?'example-':'')+'supplier-price-review.txt');
+  });
+  id('brief').addEventListener('click',()=>{
+    if(result&&!demo&&!id('brief').hidden)download(prices.mergeBrief(result),'merge-worksheet.txt');
   });
   id('run').addEventListener('click',compare);
   id('choose').addEventListener('click',event=>{
