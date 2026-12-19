@@ -330,13 +330,27 @@
       'https://okiedoke.design/express/data-cleanup/#'+(tier==='larger'?'packages':'data-'+tier)
     ].join('\r\n');
   }
+  // Match express/thanks.html without putting a live order code in a download.
+  const orderInstructions=[
+    'Fill this in locally. Saving a worksheet does not place an order.',
+    'Use up to 20 files. Aim for 14 MB or less in total. Leave out sensitive information and account access.',
+    'For more or larger files, ask hello@okiedoke.design before paying. Leave out attachments.',
+    '',
+    'AFTER PAYMENT',
+    'Send one new email to hello@okiedoke.design from the address you paid with. Choose the case that fits.',
+    '',
+    'Order code and files ready? Choose "Open email draft" on the checkout return page. For webmail, use "Copy subject" on that page.',
+    'Keep the full subject including the order code. Paste your completed answers and attach your source files in that email.',
+    '',
+    'Receipt but no code? Use the subject "Express order". Give only the approximate payment time. Wait for us to match the order before sending files.',
+    '',
+    'Have a code but need help with file limits? Use the subject "Express order file help". List only the file types and total size. Wait for instructions before sending files.'
+  ].join('\r\n');
   function brief(r,combinedCount) {
     if (r.orderNote) return '';
     return [
       'OKIEDOKE EXPRESS   /   CATALOG CLEANUP',
-      'Prepare before ordering. After payment, paste the completed instructions into the order email and attach your source files.',
-      'Keep the original Express order subject and send from your checkout email. No sensitive information or account access.',
-      'Aim for 14 MB or less across all attachments. Ask about larger files before paying, without sending the files.',
+      orderInstructions,
       '', 'Source: Okiedoke catalog checker. This file: '+r.total+' data rows, '+r.count+' flagged.',
       checkedColumns(r),
       combinedCount?'I have multiple files or sheets. Total data rows across all files: '+combinedCount:'One file. Total rows including any other sheets: ____',
@@ -352,7 +366,7 @@
       ...r.results.map(x=>x.title+' · '+x.refs.length+' records')
     ].join('\r\n');
   }
-  const api=Object.freeze({sample,limit,parse,columns,inspect,report,brief,route,question,formatQuestion,amount,skuHint});
+  const api=Object.freeze({sample,limit,parse,columns,inspect,report,brief,orderInstructions,route,question,formatQuestion,amount,skuHint});
   if (typeof module!=='undefined' && module.exports) module.exports=api;
   else window.CatalogCheck=api;
 })();

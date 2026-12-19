@@ -103,9 +103,8 @@
   function mergeBrief({inputs,counts}) {
     return [
       'Okiedoke Express | Two-file merge worksheet',
-      'Fill this in locally. Downloading does not create an order.',
-      'After checkout, reply to the order email from the address you paid with. Keep the subject.',
-      'Use different names for the files. Aim for 14 MB or less in total. Leave out sensitive information and account access.',
+      csv.orderInstructions,
+      'Use different names for the two files.',
       '',
       'Both lists together · '+(inputs[0].rows+inputs[1].rows)+' data rows',
       ...inputs.map((x,i)=>(i?'New':'Earlier')+' list · '+x.rows+(x.rows===1?' row':' rows')+' · SKU column '+x.sku+' · price column '+x.price),

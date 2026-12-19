@@ -61,6 +61,57 @@ async function fits(p){
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'page overflows');
 }
 const compare='/express/catalog-checker/compare/',example='/guides/merge-price-lists/';
+test('both catalog downloads explain the real order draft and keep file help separate',async t=>{
+  const order='cs_live_FictionalOnly1234';
+  const receipt=await pageFor(t,'/express/thanks.html?order='+order,360);
+  const draft=new URL(await receipt.getAttribute('#mail','href'));
+  const subject=await receipt.textContent('#subject');
+  assert.equal(draft.searchParams.get('subject'),subject);
+  assert.equal(subject,'Express order '+order);
+  assert.equal(draft.pathname,'hello@okiedoke.design');
+  const lost=await pageFor(t,'/express/thanks.html',360);
+  const help=[
+    new URL(await lost.getAttribute('#no-code a','href')),
+    new URL(await receipt.getAttribute('#file-help','href'))
+  ];
+  const input='SKU,Price\nPRIVATE-SKU,389.41\nPRIVATE-SKU,942.81';
+  const single=await pageFor(t,'/express/catalog-checker/',320);
+  await single.fill('#source',input);
+  await single.locator('#read').press('Enter');
+  // A disputed price alone must go back to the supplier, with no paid worksheet.
+  await single.locator('#status').waitFor({state:'visible'});
+  assert.equal(await single.isVisible('#brief'),false);
+  await single.locator('#reset').press('Enter');
+  await single.fill('#source',input+'\nPRIVATE-SKU,389.41');
+  await single.locator('#read').press('Enter');
+  const pair=await pageFor(t,compare,1280);
+  for(const side of ['earlier','new']){
+    await pair.setInputFiles('#'+side+'-file',{name:'SECRET-'+side+'.csv',mimeType:'text/csv',buffer:Buffer.from(input)});
+    await pair.waitForSelector('#'+side+' .fields');
+  }
+  await pair.check('#same');
+  await pair.locator('#run').press('Enter');
+  for(const p of [single,pair]){
+    await p.locator('#brief').waitFor({state:'visible'});
+    const [file]=await Promise.all([p.waitForEvent('download'),p.locator('#brief').press('Enter')]);
+    const text=fs.readFileSync(await file.path(),'utf8');
+    assert.match(text,/up to 20 files.*14 MB/);
+    assert.match(text,/one new email to hello@okiedoke\.design from the address you paid with/);
+    for(const id of ['mail','copy']){
+      const label=(await receipt.locator('#'+id).innerText()).replace('↗','').trim();
+      assert.ok(text.includes('"'+label+'"'),label);
+    }
+    assert.match(text,/full subject including the order code/);
+    assert.match(text,/Paste your completed answers and attach your source files/);
+    for(const url of help){
+      assert.equal(url.pathname,draft.pathname);
+      assert.ok(text.includes('subject "'+url.searchParams.get('subject')+'"'));
+    }
+    assert.match(text,/approximate payment time.*before sending files/);
+    assert.match(text,/file types and total size.*before sending files/);
+    assert.doesNotMatch(text,/reply to|cs_live_|cs_test_|undefined|PRIVATE-SKU|SECRET-|389\.41|942\.81/i);
+  }
+});
 test('the Excel check uses the unsorted CSV and distinguishes the finished workbook',async t=>{
   const p=await pageFor(t,example,320,false);
   const exercise=p.getByRole('region',{name:'Find the second quote in Excel'});
