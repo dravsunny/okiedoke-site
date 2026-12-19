@@ -56,6 +56,12 @@
       <li><h3>Check the whole row</h3><p>Rows 5 and 6 show the same pine field book, BK-40, at $14. All fields match. Check that one listing was intended and that neither row represents a separate image or inventory entry.</p></li>
       <li><h3>Recheck before importing</h3><p>In the example, five of eight data rows need a look. The pencil with a missing price is the fifth. Fill it from a trusted source, rerun the check and test a small import before replacing a catalog.</p></li></ol>
       <p class="tip">Save the original export, your cleaned copy and a list of every change. When the next supplier file arrives, <a href="/express/catalog-checker/compare/">compare the two price lists by SKU</a> to see which prices rose or fell.</p>
+      <details id="store-warning" open>
+        <summary>Why does my store flag a duplicate SKU that appears only once in my CSV?</summary>
+        <p>The checker sees only the rows you give it. A product in your store may already use that code. Search the catalog for the SKU and compare each match with the item you plan to import.</p>
+        <p><a href="https://help.shopify.com/en/manual/products/details/sku" rel="noreferrer">Shopify</a> recommends the same SKU for one variant across locations. If two shops stock the ink mug, keep their counts separate. If the ink and cedar mugs share a code, check both variants with the shop first.</p>
+        <p>The <a href="https://woocommerce.com/document/product-csv-importer-exporter/" rel="noreferrer">WooCommerce importer</a> can match an existing product by ID or SKU. If the code belongs to a different mug, stop and resolve the conflict before updating anything.</p>
+      </details>
       <details id="transcript"><summary>Video transcript</summary>
         <p>Instrumental music plays under the on-screen text.</p>
         <ol class="transcript"><li><span>0s</span><p><b>One mug. Two prices.</b> Same product code. Which price belongs in the shop? <i>A mug has two price tags.</i></p></li>
@@ -78,7 +84,7 @@
     </div>
   </section>
 </article>
-<nav class="below wrap" aria-label="More guides"><a href="/guides/">← All five guides</a><a class="textlink" href="/guides/six-month-website-cost/">Next · The $1,094 website <span class="arrow" aria-hidden="true">→</span></a></nav>
+<nav class="below wrap" aria-label="More guides"><a href="/guides/">← All guides</a><a class="textlink" href="/guides/merge-price-lists/">Next · Merge two price lists by SKU <span class="arrow" aria-hidden="true">→</span></a></nav>
 </main>
 <footer class="foot"><a class="mark" href="/"><img src="/logo.svg" width="40" height="40" alt="">Okiedoke</a><span>Okiedoke Studios · New Jersey, USA</span>
 <nav class="links" aria-label="Footer"><a href="/guides/">Video guides</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="mailto:hello@okiedoke.design">Contact</a></nav></footer>

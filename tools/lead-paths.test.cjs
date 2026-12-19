@@ -134,6 +134,30 @@ test('the same public question stays separate from both eligible and oversized s
     await p.click('#again');
   }
 });
+test('a clean CSV can still need a store check, with no file data in the guide link',async t=>{
+  const p=await pageFor(t,'/express/catalog-checker/',320);
+  await p.fill('#source','SKU,Price\nPRIVATE-00107,13.81');
+  await p.locator('#read').press('Enter');
+  const path='/guides/duplicate-sku-prices/#store-warning';
+  const help=p.locator('#detail a[href="'+path+'"]');
+  await help.waitFor({state:'visible'});
+  assert.match(await p.textContent('#status'),/No flags/);
+  assert.equal(await help.getAttribute('target'),'_blank');
+  assert.deepEqual((await help.getAttribute('rel')).split(' ').sort(),['noopener','noreferrer']);
+  const guide=await pageFor(t,path,320,false);
+  const answer=guide.locator('#store-warning');
+  assert.ok(await answer.locator('p').first().isVisible());
+  assert.deepEqual(await answer.locator('a').evaluateAll(links=>links.map(a=>a.hostname)),
+    ['help.shopify.com','woocommerce.com']);
+  for(const width of [320,390,768,1280]){
+    await guide.setViewportSize({width,height:740});
+    await fits(guide);
+  }
+  await guide.locator('.below a[href="'+example+'"]').press('Enter');
+  assert.equal(guide.url(),origin+example);
+  assert.ok(await p.isVisible('#save'));
+  assert.match(await p.textContent('#status'),/No flags/);
+});
 test('estimates and email drafts agree across both markets, services and all care plans',async t=>{
   const p=await pageFor(t,'/#estimate');
   await checkCopy(p);
