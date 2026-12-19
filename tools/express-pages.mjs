@@ -85,6 +85,7 @@ const BASE = "https://okiedoke.design";
 const samples = {
   excel: {
     title: "Fix a spreadsheet or build a tracker",
+    proof: "See the formula tests",
     brief: "I need a weekly total that changes when I edit the number of units.",
     name: "Saturday market",
     tier: 0,
@@ -98,6 +99,7 @@ const samples = {
   },
   slides: {
     title: "Turn your notes into a presentation",
+    proof: "See both slides",
     brief: "Show how our two market days compare. Saturday sold 24 pieces and Sunday sold 18.",
     name: "Market weekend",
     tier: 1,
@@ -108,6 +110,7 @@ const samples = {
   },
   data: {
     title: "Clean up a CSV or convert a PDF",
+    proof: "See the before and after",
     brief: "Drop the extra notebook row. Leave both mug prices for me to check.",
     name: "Supplier catalog",
     tier: 1,
@@ -121,6 +124,7 @@ const samples = {
   },
   copy: {
     title: "Product descriptions for your online shop",
+    proof: "See the listing and fact check",
     brief: "Write a warm, short listing based on these facts. A 12 oz ceramic mug, matte blue, hand wash only.",
     name: "Blue ceramic mug",
     tier: 0,
@@ -130,7 +134,7 @@ const samples = {
     <path d="M12 24q2 73 15 82 32 13 64 0 13-8 15-82" fill="#41799b"/>
     <path d="M16 24q0 59 14 78 14 8 30 6Q35 85 42 27" fill="#5a95b9"/>
     <ellipse cx="59" cy="23" rx="47" ry="12" fill="#7caaca"/><ellipse cx="59" cy="23" rx="42" ry="8" fill="#173c54"/></svg>
-    <p>Settle into the morning with a mug in soft matte blue. This 12 oz ceramic cup holds your first coffee or an afternoon tea. Wash by hand after use.</p></div>`,
+    <p>Settle into the morning with a mug in soft matte blue. This 12 oz ceramic cup holds your first coffee or an afternoon tea. Hand wash only.</p></div>`,
   },
 };
 const written = [];
@@ -248,6 +252,7 @@ function sample(svc) {
     <p class="label">Fictional example · ${esc(svc.pk[d.tier][0])}</p>
     <p class="brief">“${esc(d.brief)}”</p>
     <div class="art"><p class="sampletitle">${esc(d.name)}</p>${d.preview}</div>
+    <div class="sample-files"><a class="textlink" href="sample.pdf" type="application/pdf" target="_blank" rel="noopener noreferrer">${esc(d.proof)} (PDF) <span aria-hidden="true">↗</span></a></div>
   </div></figure>`;
 }
 function prompt(svc,p) {
