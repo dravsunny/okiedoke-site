@@ -160,6 +160,13 @@ test('the comparison is local and the live checker has a first-party discoverabl
   assert.doesNotMatch(html,/<form\b|<iframe\b|<script[^>]+src="https?:/i);
   assert.doesNotMatch(read('assets/price-lists.js')+read('assets/price-compare.js'),
     /innerHTML|sessionStorage|localStorage|indexedDB|navigator\.|fetch\(|XMLHttpRequest|document\.cookie|buy\.stripe\.com/i);
+  const note=read('assets/supplier-question.js');
+  const copy='navigator.clipboard.writeText(note.textContent)';
+  assert.ok(note.includes(copy));
+  assert.doesNotMatch(note.replace(copy,''),
+    /innerHTML|sessionStorage|localStorage|indexedDB|navigator\.|fetch\(|XMLHttpRequest|document\.cookie|buy\.stripe\.com|\.files\b|\.value\b|PriceCompare|CatalogCheck/i);
+  assert.deepEqual([...note.matchAll(/getElementById\('([^']+)'\)/g)].map(m=>m[1]),
+    ['copy-question','question-body','question-status']);
   const checker=read('express/catalog-checker/index.html');
   const destination='href="/express/catalog-checker/compare/"';
   const result=checker.slice(checker.indexOf('id="detail"'),checker.indexOf('id="findings"'));

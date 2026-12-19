@@ -60,6 +60,76 @@ async function checkCopy(p){
 async function fits(p){
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'page overflows');
 }
+const compare='/express/catalog-checker/compare/',example='/guides/merge-price-lists/';
+const question='Can you merge my supplier lists and flag conflicting prices?\n\nFile types ____\nApproximate total rows ____\nWhat I need back ____\nHow often I get new lists ____';
+async function verifyQuestion(p){
+  const draft=new URL(await p.getAttribute('#question-mail','href'));
+  assert.equal(draft.protocol,'mailto:');
+  assert.equal(draft.pathname,'hello@okiedoke.design');
+  assert.deepEqual([...draft.searchParams.keys()],['subject','body']);
+  assert.equal(draft.searchParams.get('subject'),'Supplier list question');
+  assert.equal(draft.searchParams.get('body').replaceAll('\r\n','\n'),question);
+  assert.equal(await p.textContent('#question-body'),question);
+  await fits(p);
+}
+test('tutorial visitors can find the Excel guide on the first screen and ask without JavaScript',async t=>{
+  const p=await pageFor(t,'/guides/',320,false);
+  const link=p.locator('.lead a[href="'+example+'"]');
+  assert.match(await link.textContent(),/Merge two price lists by SKU/);
+  for(const width of [320,375,768,1024,1440]){
+    await p.setViewportSize({width,height:width<400?568:768});
+    await fits(p);
+    assert.ok(await link.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight),'below fold at '+width);
+  }
+  await link.click();
+  assert.equal(p.url(),origin+example);
+  assert.equal(await p.getAttribute('.next a[href*="data-premium"]','href'),'/express/data-cleanup/#data-premium');
+  await p.setViewportSize({width:320,height:640});
+  await fits(p);
+  await p.click('.next a[href$="#merge-question"]');
+  assert.equal(p.url(),origin+compare+'#merge-question');
+  assert.equal(await p.isVisible('#copy-question'),false);
+  await verifyQuestion(p);
+});
+test('the sample offers help without checkout and lets people copy or select the public question',async t=>{
+  const p=await pageFor(t,compare+'#example',320);
+  assert.equal(await p.isVisible('#help'),false);
+  assert.equal(await p.getAttribute('#scope','href'),null);
+  await p.click('#output > a[href="#merge-question"]');
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'merge-question');
+  await verifyQuestion(p);
+  assert.equal(await p.evaluate(()=>window.copied),undefined);
+  await p.click('#copy-question');
+  assert.equal(await p.evaluate(()=>window.copied),question);
+  await p.evaluate(()=>{window.refuseCopy=true});
+  await p.click('#copy-question');
+  assert.match(await p.textContent('#question-status'),/selected/);
+  assert.equal(await p.evaluate(()=>getSelection().toString()),question);
+});
+test('the same public question stays separate from both eligible and oversized supplier files',async t=>{
+  const p=await pageFor(t,compare,1280);
+  for(const rows of [2,5001]){
+    for(const [list,amount] of [['earlier','389.41'],['new','942.81']]){
+      const csv=['SKU,Price',...Array.from({length:rows},(_,i)=>'PRIVATE-'+i+','+amount)].join('\n');
+      await p.setInputFiles('#'+list+'-file',{name:'Private-'+list+'.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
+      await p.waitForSelector('#'+list+' .fields');
+    }
+    await p.check('#same');
+    await p.click('#run');
+    await p.check('#values');
+    assert.match(await p.textContent('#matches'),/PRIVATE-0/);
+    const eligible=2*rows<=10000;
+    assert.equal(await p.isVisible('#brief'),eligible);
+    assert.equal(await p.getAttribute('#scope','href'),eligible?'/express/data-cleanup/#data-premium':'#lists');
+    assert.equal(await p.isVisible('#format-help'),!eligible);
+    assert.equal(await p.isVisible('#output > a[href="#merge-question"]'),true);
+    await p.click(eligible?'#output > a[href="#merge-question"]':'#format-help a');
+    await verifyQuestion(p);
+    await p.click('#copy-question');
+    assert.equal(await p.evaluate(()=>window.copied),question);
+    await p.click('#again');
+  }
+});
 test('estimates and email drafts agree across both markets, services and all care plans',async t=>{
   const p=await pageFor(t,'/#estimate');
   await checkCopy(p);
